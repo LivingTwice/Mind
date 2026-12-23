@@ -1,7 +1,9 @@
-# Une étiquette « v2.0 » construit l'app sur une machine de GitHub, à partir du code public, et prépare la version en brouillon.
+# Une étiquette « v2.1 » construit l'app sur une machine de GitHub, à partir du code public, et prépare la version en brouillon.
+# Lancé à la main, il emballe l'app sans rien publier : de quoi vérifier que tout marche.
 name: Release
 on:
   push: { tags: ["v*"] }
+  workflow_dispatch:
 permissions: { contents: write }
 jobs:
   release:
@@ -12,7 +14,9 @@ jobs:
       - name: Package the app
         run: ./build.sh distribuer
       - name: The tag matches the app's version
+        if: github.ref_type == 'tag'
         run: test -f "build/Mind-${GITHUB_REF_NAME#v}.dmg"
       - name: Draft the release
+        if: github.ref_type == 'tag'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh release create "$GITHUB_REF_NAME" build/Mind-*.dmg build/Mind-*.sha256 --draft --verify-tag --title "Mind ${GITHUB_REF_NAME#v}" --generate-notes
