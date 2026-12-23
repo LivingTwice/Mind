@@ -94,6 +94,8 @@ Au survol d’une image ou dans son menu (**⌥⌘V**), « Même vibe » ouvre u
 
 ## Écrire une note
 
+![Une note ouverte, avec ses tags, ses liens et ce qui lui ressemble](screenshots/note.webp)
+
 La page met en forme pendant que tu tapes, et les marques s’effacent. **/** propose titre, liste, tâche, tableau ou image ; **[[** lie une autre carte ; une sélection fait paraître une petite barre. La typographie se soigne seule : guillemets français, apostrophes, tirets, espaces insécables. **⌘F** cherche et remplace. **Aa** règle police, taille, largeur et interligne, garde la ligne au centre ou n’éclaire qu’un paragraphe à la fois.
 
 Chaque carte a sa propre feuille, « Ce que j’en pense », avec les mêmes gestes : un contexte, une idée, des choses à faire. Une pastille le rappelle dans la grille.
@@ -140,6 +142,8 @@ L’atelier (**⌥⌘N**) compose onze sortes de cartes : note, liste, citation,
 Pour un livre, un film ou un album, tape quelques mots, un titre ou un nom : Mind cherche, et les résultats ne bougent plus tant que tu ne changes pas les mots. Cliquer sur l’un d’eux remplit le titre, l’auteur et l’année. Passer à une autre catégorie garde tes mots et efface le reste. Tu peux préférer une couverture dessinée ou ta propre image.
 
 ## Chercher
+
+![Les cartes trouvées pour « #design »](screenshots/search.webp)
 
 Tape, tout simplement. La grille montre les cartes dont le titre, l’auteur, les tags ou la fiche portent **tous** les mots demandés, les plus justes d’abord, et rien d’autre. « Mer » ne ramène pas « Mère », « volume 2 » trouve aussi « Volume II », les pluriels et les accents oubliés ne gênent pas.
 
