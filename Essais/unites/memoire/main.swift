@@ -1,6 +1,9 @@
 import Foundation
+import NaturalLanguage
 var bad = 0, all = 0
-func check(_ ok: Bool, _ what: String) { all += 1; if !ok { bad += 1; print("✗ " + what) } }
+/// Les formes d'un mot viennent du dictionnaire français de macOS. Un Mac installé dans une autre langue ne l'a pas toujours : ce qui en dépend est alors passé, et dit.
+let lexicon: Bool = { let t = NLTagger(tagSchemes: [.lemma]), w = "rêvait"; t.string = w; t.setLanguage(.french, range: w.startIndex..<w.endIndex); return t.tag(at: w.startIndex, unit: .word, scheme: .lemma).0?.rawValue == "rêver" }()
+func check(_ ok: Bool, _ what: String, french: Bool = false) { if french, !ok, !lexicon { print("– \(what) : passé, sans dictionnaire français"); return }; all += 1; if !ok { bad += 1; print("✗ " + what) } }
 func card(_ k: Kind, _ title: String, _ author: String = "", _ tags: [String] = [], _ text: String = "", _ facts: [String: String] = [:]) -> Card { var c = Card(k, title); c.id = title.isEmpty ? text : title; c.author = author; c.mindTags = tags; c.text = text; c.facts = facts; return c }
 let shelf = [
     card(.book, "La nuit des temps", "René Barjavel", ["science-fiction", "antarctique"], "Une expédition découvre une civilisation sous la glace.", ["Année": "1968", "format": "epub"]),
@@ -29,13 +32,13 @@ check(find("volume 2").first == "Entretiens — Volume 2" && find("temps").first
 check(find("alchimie").first == "Études sur l’alchimie", "le titre passe avant le tag : \(find("alchimie"))")
 check(told("voiture") == [two] && told("nuit") == [two] && told("mère") == [one] && told("glace") == ["La nuit des temps"], "raconté, pas trouvé : \(told("voiture")) \(told("nuit")) \(told("mère"))")
 check(find("barj", start: true) == ["La nuit des temps"] && find("barj").isEmpty && find("la nuit des t", start: true) == ["La nuit des temps"], "un mot en cours de frappe")
-check(find("mer", start: true).isEmpty && find("meri", start: true) == ["Le Moulin"] && find("luci", start: true).count == 2 && !find("nuit bar", start: false).contains("La nuit des temps"), "un début n'est accepté que pour le dernier mot")
+check(find("mer", start: true).isEmpty && find("meri", start: true) == ["Le Moulin"] && find("luci", start: true).count == 2 && !find("nuit bar", start: false).contains("La nuit des temps"), "un début n'est accepté que pour le dernier mot", french: true)
 func exact(_ s: String) -> [String] { r.find(Recall.ask("", [s])).cards.map(\.id) }
 check(exact("nuit des temps") == ["La nuit des temps"] && exact("temps des nuits").isEmpty && exact("chronique").isEmpty && exact("chroniques").count == 1, "entre guillemets, à la lettre")
 for (typed, meant) in [("barjavelle", "barjavel"), ("sennèque", "sénèque"), ("merindole", "mérindol"), ("ekerman", "eckermann"), ("netflx", "netflix"), ("sénèk", "sénèque"), ("lucillius", "lucilius")] { check(r.mend(Recall.ask(typed))?.now == meant, "« \(typed) » → \(r.mend(Recall.ask(typed))?.now ?? "rien")") }
 for typed in ["voiture", "cuisine", "barjavel", "proust", "chaise", "lune", "abc"] { check(r.mend(Recall.ask(typed)) == nil, "« \(typed) » est bien écrit : \(r.mend(Recall.ask(typed))?.now ?? "")") }
 check(Recall.ear("rimbo") == Recall.ear("rimbaud") && Recall.ear("bodelere") == Recall.ear("baudelaire") && Recall.ear("mer") != Recall.ear("mort"), "à l’oreille : \(Recall.ear("rimbaud")), \(Recall.ear("baudelaire"))")
-check(r.sensible(Recall.ask("océan")) && !r.sensible(Recall.ask("xqzt")), "un mot de la langue, un mot qui n’en est pas un")
+check(r.sensible(Recall.ask("océan")) && !r.sensible(Recall.ask("xqzt")), "un mot de la langue, un mot qui n’en est pas un", french: true)
 check(r.mend(Recall.ask("barjavelle nuit"))?.text == "barjavel nuit", "on ne corrige que le mot fautif")
 // Une carte changée ou effacée ne laisse pas d'ombre.
 var mill = shelf[6]; mill.title = "Chez Paul"; mill.facts = [:]; r.put(mill); check(find("moulin").isEmpty && find("paul").count == 1, "titre changé"); r.see("Vitrine", ""); check(find("braderie").isEmpty, "image relue")
@@ -49,7 +52,7 @@ let tome = "Sommaire\n1. Le vent 12\n2. La mer 40\n" + String(repeating: "Rien �
 check(Recall.excerpt(tome, r.forms(Recall.ask("vent"))).map { $0.count == 2 && $0.text.contains("se leva") } == true, "une phrase plutôt que le sommaire")
 let sea = "La Mère regardait la mer. Les mers du Sud, l’amertume, le mérou.", eye = Recall.finder("mer", whole: true)(sea).map { (sea as NSString).substring(with: $0) }
 check(eye == ["mer", "mers"], "dans un livre, « mer » ne trouve que la mer : \(eye)")
-check(Recall.finder("mère", whole: true)(sea).count == 1 && Recall.finder("vers", whole: true)("un ver, des vers").count == 1, "accents et mots invariables dans un livre")
+check(Recall.finder("mère", whole: true)(sea).count == 1 && Recall.finder("vers", whole: true)("un ver, des vers").count == 1, "accents et mots invariables dans un livre", french: true)
 check(Recall.finder("mer du", whole: true)("la mer, du haut").count == 1 && Recall.finder("amert", whole: true)(sea).isEmpty && Recall.finder("amert", whole: false)(sea).count == 1, "suite de mots, début de mot")
 check(cite("lune") == nil && cite("vent")?.text.hasSuffix("Le vent.") == true, "bords du texte")
 let many = (0..<3000).map { i in card(.article, "Article \(i) sur le sujet \(i % 97)", "Auteur \(i % 211)", ["tag\(i % 50)", "voyage"], String(repeating: "mot\(i % 700) quelconque ", count: 30)) }

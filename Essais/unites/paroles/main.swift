@@ -1,9 +1,12 @@
 import Foundation
+import NaturalLanguage
 var bad = 0, all = 0
-func check(_ ok: Bool, _ what: String) { all += 1; if !ok { bad += 1; print("✗ " + what) } }
+/// Les formes d'un mot viennent du dictionnaire français de macOS. Un Mac installé dans une autre langue ne l'a pas toujours : ce qui en dépend est alors passé, et dit.
+let lexicon: Bool = { let t = NLTagger(tagSchemes: [.lemma]), w = "rêvait"; t.string = w; t.setLanguage(.french, range: w.startIndex..<w.endIndex); return t.tag(at: w.startIndex, unit: .word, scheme: .lemma).0?.rawValue == "rêver" }()
+func check(_ ok: Bool, _ what: String, french: Bool = false) { if french, !ok, !lexicon { print("– \(what) : passé, sans dictionnaire français"); return }; all += 1; if !ok { bad += 1; print("✗ " + what) } }
 // Un mot sous toutes ses formes, jamais son voisin.
 func finds(_ ask: String, _ text: String, _ reach: Wording.Reach = .exact) -> Bool { Wording.Ask(ask).hits(Wording.read(text), reach) != nil }
-for (a, t) in [("rêve", "Elle rêvait de partir."), ("mer", "Le bruit des mers."), ("heureux", "Une femme heureuse."), ("amour", "Les amours mortes."), ("aimer", "Nous nous aimions."), ("« tuer le temps »", "Il fallait tuer le temps."), ("la mer", "Une mer calme."), ("nuit étoile", "La nuit, une étoile.")] { check(finds(a, t), "« \(a) » dans « \(t) »") }
+for (a, t) in [("rêve", "Elle rêvait de partir."), ("mer", "Le bruit des mers."), ("heureux", "Une femme heureuse."), ("amour", "Les amours mortes."), ("aimer", "Nous nous aimions."), ("« tuer le temps »", "Il fallait tuer le temps."), ("la mer", "Une mer calme."), ("nuit étoile", "La nuit, une étoile.")] { check(finds(a, t), "« \(a) » dans « \(t) »", french: ["rêve", "heureux", "aimer"].contains(a)) }
 for (a, t) in [("rêve", "Le revers de la main."), ("mer", "Ma mère aime."), ("vent", "Le ventre vide."), ("port", "La porte ouverte."), ("mort", "Nous mourrons."), ("heureux", "Un homme malheureux."), ("« tuer le temps »", "Le temps de tuer."), ("nuit étoile", "La nuit sans lune.")] { check(!finds(a, t), "« \(a) » n'est pas dans « \(t) »") }
 check(!finds("reve", "Un rêve.") && finds("reve", "Un rêve.", .loose), "sans accent, on trouve quand même")
 check(!finds("mère", "La mer.", .start), "« mère » écrit avec soin ne trouve pas « mer »")
