@@ -20,5 +20,7 @@ jobs:
         run: ./Outils/regard/telecharger.sh
       - name: Build the app
         run: ./build.sh
+      - name: French word forms, which macOS installs on demand
+        run: swift Essais/langue.swift
       - name: Test the rules
         run: MIND_APP="$PWD/Mind.app" ./Essais/lancer.sh unites
