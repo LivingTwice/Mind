@@ -1,0 +1,20 @@
+wait 1
+adopt films Inception
+adopt films Les Évadés
+adopt films Your Name
+adopt films Stranger Things
+adopt livres L'Étranger Camus
+adopt livres Sapiens Harari
+adopt livres Dune Herbert
+adopt albums Random Access Memories Daft Punk
+soon 60 tagged Random Access Memories > musique
+wait 12
+settle 80
+dump Inception
+dump Shawshank
+dump Your Name
+dump Stranger
+dump tranger
+dump Sapiens
+dump Dune
+dump Random

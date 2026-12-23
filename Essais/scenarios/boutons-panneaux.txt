@@ -1,0 +1,74 @@
+size 1440 900
+wait 2
+known
+tab Apparence
+wait 1
+touch réglages
+panel off
+wait 0.6
+known
+panel profile
+wait 1.2
+touch profil
+panel off
+wait 0.6
+profile nom > Camille
+wait 0.6
+known
+panel profile
+wait 1.2
+touch profil connu
+panel off
+wait 0.6
+tab Partout
+wait 1
+shot reglages-partout
+touch réglages Partout
+panel off
+wait 0.6
+tab iCloud
+wait 1
+touch réglages iCloud
+panel off
+wait 0.6
+known
+panel catalog
+wait 1
+touch catalogue
+panel off
+wait 0.6
+known
+panel keys
+wait 1
+touch raccourcis
+panel off
+wait 0.6
+known
+panel studio
+wait 1.2
+touch atelier note
+menu 4 Espace
+panel off
+wait 0.6
+known
+panel Livre
+wait 1.2
+touch atelier livre
+panel off
+wait 0.6
+known
+panel Palette
+wait 1.2
+touch atelier palette
+panel off
+wait 0.6
+known
+rclick 908 500
+wait 1
+touch menu contextuel
+key esc
+wait 0.6
+select Sommets,Dimanche
+wait 1
+touch sélection
+menu 3

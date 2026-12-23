@@ -1,0 +1,15 @@
+# Un titre dit ce qu'on a gardé. Un nom de fichier incompréhensible n'en est jamais un.
+size 1200 800
+examples off
+file @/IMG_4031.jpg,@/compte_rendu_reunion.md,@/essai.pdf
+wait 2
+settle 60
+titled IMG_4031
+titled compte_rendu_reunion > Compte rendu réunion
+entitle essai > Mon titre à moi
+idle
+titled essai > Mon titre à moi
+file @/essai.pdf
+settle 40
+titled essai > Mon titre à moi
+mine 3

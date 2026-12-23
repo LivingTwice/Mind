@@ -1,0 +1,14 @@
+# Même vibe : ce qui ressemble à une image, selon ce que l'on regarde.
+size 1280 840
+calm on
+file @/bleu.jpg,@/vert.jpg,@/rose.jpg,@/fractale.jpg,@/IMG_4031.jpg
+settle 40
+meme bleu
+meme settle
+meme list
+meme far > Couleurs > rose
+meme far > Couleurs > vert
+meme first > Sujet > vert
+meme sheet > planche
+shot mur
+meme off

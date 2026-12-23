@@ -1,0 +1,41 @@
+# Notes et tâches posées sur une carte, passages gardés, et le texte lu dans une image.
+size 1280 840
+calm on
+demo 11
+memo Voyage dans la Lune > Relire la fin.\n- [ ] Comparer avec un autre\n- [x] Prêter à Jeanne
+harvest add Appeler l'imprimeur
+harvest add Choisir le papier
+harvest tasks 3
+harvest Tâches
+wait 0.8
+harvest tick imprimeur
+wait 0.4
+harvest tasks 2
+harvest tick Comparer
+wait 0.4
+harvest tasks 1
+has Voyage dans la Lune > [x] Comparer
+panel none
+wait 0.4
+open Voyage dans la Lune
+wait 1.2
+ecrire memo end
+type  Et le début.
+wait 0.8
+close
+wait 0.6
+has Voyage dans la Lune > Et le début.
+# Un mot écrit dans une image se cherche, et s'y retrouve.
+file @/affiche.png
+settle 40
+wait 1
+search promesse
+wait 1
+open affiche
+wait 2.2
+spots 1
+wording on
+wording pick choisit un mot et le tient
+wait 0.4
+wording off
+search

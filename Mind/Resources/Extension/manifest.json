@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Garder dans Mind",
+  "description": "Garde d'un clic une page, un passage, un lien ou une image dans Mind, sur ce Mac.",
+  "version": "3.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnptRp268HMdGYt3xEjjhQlb5qkJWjK7SXNt4MKuma2DKjtv4T/yehjaqOvmxi3u9CVL9oB3nBTCwsyg86TTaaLxGrEPQpe8rjffi1MFTNy1Hg4fK1jNEOSG+Qh6AHPw+/mpGy1qgf8QgbSab1TgoO+8j6vh5JW/DE52xg2IIsKRq0FkR0uv7sPS6A6ioyCXvi7QMvCNxxjgYosfVcQuWpushv+yV9efBm+q7AyHpLzdiC7l3cNwJD9a4Kl1AV5C5zY43S4weF5jRA9Db/zGdc0QQt03oXYBUKYwSg094VJZIoqqCayAZTjefmwzQaTU8u3uWRdudFMd2s83xrrAhWwIDAQAB",
+  "permissions": ["activeTab", "scripting", "contextMenus", "nativeMessaging"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "Garder dans Mind" },
+  "icons": { "128": "mark.png" },
+  "omnibox": { "keyword": "mind" },
+  "commands": {
+    "_execute_action": { "suggested_key": { "mac": "Command+Shift+S" } },
+    "cueillir": { "suggested_key": { "mac": "Command+Shift+E" }, "description": "Cueillir des images dans la page" }
+  }
+}

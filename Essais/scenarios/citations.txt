@@ -1,0 +1,15 @@
+# Un auteur, un mot ou plusieurs : toutes ses phrases qui les contiennent, avec leur œuvre et ce qui les prouve.
+wait 1
+qui camus > Albert Camus
+qui voltaire > Voltaire
+qui saint-exup > Antoine de Saint-Exupéry
+cite Albert Camus > heureux > 8 > 1
+cite René Barjavel > amour > 4 > 1
+cite Victor Hugo > océan > 6 > 3
+# La même recherche répond aussitôt, sans rien redemander.
+cite Victor Hugo > océan > 6 > 3
+# Ce qu'on leur prête à tort, et ce que d'autres disent d'eux.
+doute Voltaire > je ne suis pas d'accord avec ce que vous dites
+doute Albert Camus > ne marche pas devant moi
+doute Victor Hugo > a eu bien tort vraiment de s'occuper de politique
+quit

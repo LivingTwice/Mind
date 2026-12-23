@@ -1,0 +1,44 @@
+# Des fichiers illisibles : un message clair, aucune carte vide, et le suivant entre normalement.
+size 1200 800
+drag 600 400 @/abime.mp4
+wait 2.5
+says Impossible de lire abime.mp4
+mine 0
+drag 600 400 @/abime.pdf
+wait 2.5
+says Impossible de lire abime.pdf
+mine 0
+drag 600 400 @/abime.epub
+wait 2.5
+says Impossible de lire abime.epub
+mine 0
+drag 600 400 @/abime.mp3
+wait 2.5
+says Impossible de lire abime.mp3
+mine 0
+drag 600 400 @/abime.jpg
+wait 2.5
+says Impossible de lire abime.jpg
+mine 0
+drag 600 400 @/vide.png
+wait 2.5
+says Impossible de lire vide.png
+mine 0
+drag 600 400 /dossier/qui/nexiste/pas.jpg
+wait 2.5
+says Impossible de lire pas.jpg
+mine 0
+# Mêlés à un bon fichier, ils ne l'empêchent pas d'entrer.
+drag 600 400 @/abime.mp4,@/bleu.jpg,@/abime.pdf
+wait 2.5
+says illisibles
+mine 1
+newest bleu
+# Un format que macOS ne sait pas lire n'est pas un fichier abîmé.
+drag 600 400 @/inconnu.mkv
+wait 2.5
+mine 2
+newest inconnu
+settle 45
+mine 2
+idle

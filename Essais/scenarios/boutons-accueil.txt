@@ -1,0 +1,38 @@
+size 1440 900
+wait 2
+touch accueil
+reveal 908 500 1037 566
+reveal 1243 672 1372 742
+cursor 240 410 texte
+cursor 60 640 flèche
+cursor 240 410 texte
+cursor 110 491 main
+cursor 136 492 main
+cursor 250 492 flèche
+cursor 700 100 texte
+cursor 1100 200 flèche
+searching on
+wait 1
+touch recherche ouverte
+search bleu
+wait 1
+touch résultats
+clear
+searching off
+page spaces
+wait 1.2
+touch espaces
+known
+panel space
+wait 1
+touch fiche espace
+panel off
+page serendipity
+wait 1.4
+touch sérendipité
+page all
+wait 1
+known
+compose on
+wait 1
+touch note en cours

@@ -1,0 +1,12 @@
+# Chercher ailleurs : des images, des films, des livres, des disques proches, hors de la mémoire. Demande Internet.
+size 1200 800
+calm on
+file @/IMG_4031.jpg
+adopt films Inception
+adopt livres Sapiens Harari
+adopt albums Moon Safari Air
+settle 40
+ailleurs IMG_4031 > 6 > garde
+ailleurs Inception > 5
+ailleurs Sapiens > 4
+ailleurs Moon Safari > 5 > garde

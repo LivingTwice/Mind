@@ -1,0 +1,31 @@
+# Un livre écrit sur un Mac continue sur l'autre, même quand il y est resté ouvert.
+size 1200 800
+examples off
+calm on
+livre new > Le Bac > Camille Aubin
+livre add > chapter > Le quai > Le vieux phare n'avait plus de gardien.
+wait 1
+focus rien
+wait 1
+soon 20 cloud calme
+signal pose
+await lu
+focus Le Bac
+wait 1
+livre add > chapter > La lettre > La maison avait gardé son odeur de cire.
+wait 1
+focus rien
+wait 1
+soon 20 cloud calme
+signal suite
+await repris
+wait 3
+soon 20 cloud calme
+focus Le Bac
+wait 4
+livre has > odeur de cire
+livre has > plus de gardien
+livre has > Une phrase venue de l'autre Mac
+focus rien
+wait 0.5
+signal fini

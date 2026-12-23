@@ -1,0 +1,29 @@
+# Coupés l'un de l'autre, les deux retouchent la même carte. Au retour, rien n'est perdu ni ressuscité.
+size 1000 700
+examples off
+note Idée
+note Brouillon
+tag Idée > base
+soon 20 cloud calme
+signal debut
+await pret
+cloud off
+memo Idée > mémo de A
+tag Idée > de-A
+pin Idée
+space Atelier
+signal a-coupe
+await b-coupe
+cloud on
+soon 20 has Idée > de B
+soon 20 has Idée > de-A,de-B
+soon 10 has Idée > mémo de A
+soon 10 has Idée > true|false
+soon 10 has Brouillon > false|true
+soon 10 spacelist Atelier,Cuisine
+soon 10 cloud calme
+erase Brouillon
+soon 10 cloud calme
+signal efface
+await fini
+absent Brouillon

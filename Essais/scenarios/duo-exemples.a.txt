@@ -1,0 +1,11 @@
+# Un Mac neuf, ouvert avant ou en même temps, prend les goûts de l'autre et perd ses exemples.
+size 1000 700
+await vide
+look dark
+note Carnet
+examples off
+soon 20 cloud calme
+signal pose
+await vu
+demo 0
+soon 10 cloud calme

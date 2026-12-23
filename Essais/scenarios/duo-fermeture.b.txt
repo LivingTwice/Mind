@@ -1,0 +1,11 @@
+size 1000 700
+examples off
+soon 40 once Condamnée
+soon 20 spacelist Provisoire
+signal vu
+soon 30 has Première > écrit juste avant de fermer
+await efface
+soon 20 absent Condamnée
+soon 20 once Hors ligne
+soon 20 spacelist
+signal fini

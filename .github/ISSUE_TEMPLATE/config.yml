@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security · Sécurité
+    url: https://github.com/LivingTwice/Mind/security/advisories/new
+    about: Report it privately · À signaler en privé

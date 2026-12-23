@@ -1,0 +1,20 @@
+size 1000 700
+examples off
+soon 40 once bleu
+soon 10 files bleu
+soon 40 files essai
+soon 10 once Courses
+soon 10 within Courses > Voyages
+await pose
+soon 20 lit essai
+soon 20 vibe bleu
+soon 20 titled bleu
+soon 10 cloud calme
+peers 1
+mine 3
+memo Courses > ajouté par B
+file @/rose.jpg
+soon 20 cloud calme
+signal vu
+settle 45
+mine 4

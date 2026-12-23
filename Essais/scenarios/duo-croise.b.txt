@@ -1,0 +1,23 @@
+size 1000 700
+examples off
+soon 20 once Brouillon
+soon 20 has Idée > base
+signal pret
+await a-coupe
+cloud off
+entitle Idée > Idée de B
+tag Idée > de-B
+tag Idée > -base
+forget Brouillon
+space Cuisine
+signal b-coupe
+wait 0.5
+cloud on
+soon 20 has Idée > mémo de A
+soon 20 has Idée > |de-A,de-B|
+soon 10 has Idée > true|false
+soon 10 spacelist Atelier,Cuisine
+await efface
+soon 20 absent Brouillon
+soon 10 cloud calme
+signal fini

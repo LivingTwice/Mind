@@ -1,0 +1,18 @@
+wait 1
+adopt films The OA
+adopt livres La nuit des temps Barjavel
+lieu Vieux-Port > Vieux-Port, Marseille, France
+lieu Kiyomizu > 294 Kiyomizu, Higashiyama Ward, Kyoto, 605-0862, Japon
+soon 110 about The OA > série télévisée
+settle 60
+dump The OA
+dump nuit des temps
+dump Vieux-Port
+dump Kiyomizu
+about The OA > série télévisée
+about The OA > -Brandon Perea
+tagged The OA > série, cinéma, mystère, spiritualité, -acteur
+tagged Kiyomizu > Kyoto, Japon
+tagged Vieux-Port > Marseille, -roman, -fantasy, -aventure
+expect 1 netflix
+expect 1 Barjavel libraires

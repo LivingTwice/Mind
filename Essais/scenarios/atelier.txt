@@ -1,0 +1,29 @@
+# L'atelier cherche comme un moteur : cliquer un résultat remplit la fiche sans rien déplacer. Changer de catégorie efface l'auteur et la date.
+size 1280 840
+wait 1
+panel Album
+wait 1
+type I don't
+wait 5
+# Le deuxième résultat, puis le premier de la rangée suivante, au même endroit qu'avant le premier clic.
+click 520 370
+wait 2.5
+shot deuxieme
+click 403 537
+wait 2.5
+shot cinquieme
+click 763 703
+wait 2
+signe album > ?
+panel Album
+wait 1
+type I don't
+wait 5
+click 520 370
+wait 1.5
+click 215 330
+wait 0.3
+shot livre
+click 763 703
+wait 1.5
+signe book > -

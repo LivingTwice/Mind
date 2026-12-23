@@ -1,0 +1,22 @@
+# Coller, plusieurs fois et dans tous les sens.
+size 1200 800
+clip @/bleu.jpg
+key cmd+v
+wait 1.5
+newest bleu
+clip Penser à arroser le citronnier du balcon
+key cmd+v
+wait 1.2
+newest citronnier
+clip @/rose.jpg
+key cmd+v
+wait 1.5
+newest rose
+clip @/bleu.jpg
+key cmd+v
+wait 1.5
+mine 3
+once bleu
+settle 45
+mine 3
+idle

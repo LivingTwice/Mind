@@ -1,0 +1,17 @@
+# Deux Macs ouverts ensemble : ce qui entre sur l'un apparaît sur l'autre, avec son image, son fichier et son texte.
+size 1000 700
+examples off
+file @/bleu.jpg,@/essai.pdf
+note Courses
+space Voyages
+wait 0.5
+assign Courses > Voyages
+soon 40 cloud calme
+settle 45
+soon 20 cloud calme
+signal pose
+await vu
+soon 10 has Courses > ajouté par B
+soon 10 once rose
+soon 10 files rose
+idle

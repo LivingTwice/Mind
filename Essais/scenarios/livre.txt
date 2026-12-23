@@ -1,0 +1,75 @@
+# Écrire un livre, de la première phrase aux fichiers qu'on donne à lire.
+size 1320 860
+calm on
+livre new >  > Camille Aubin
+wait 0.6
+type Le quai
+key return
+wait 0.4
+type Le vieux phare n'avait plus de gardien depuis onze ans.
+wait 0.7
+livre here > quai
+ecrire has Le vieux phare n’avait
+livre add > chapter > La lettre > La maison avait gardé son odeur de cire^[Et de cendre froide.].
+wait 0.5
+livre add > part > L’île
+wait 0.4
+livre count > 3
+# Une image dans la page : le titre suit toujours le texte.
+livre go > lettre
+wait 0.4
+ecrire end
+ecrire put \n
+livre picture > @/fractale.jpg
+wait 0.5
+livre scroll
+ecrire end
+ecrire put \nUne ligne de plus.\n\nEt une autre, tout en bas.
+wait 0.4
+livre scroll
+# Ce qu'on a déjà écrit ailleurs entre dans le livre, mise en forme comprise.
+livre take > @/gardien.docx
+wait 0.8
+livre has > **premier**
+livre has > *italique*
+livre take > @/gardien.md
+wait 0.8
+# Couper, réunir, retirer.
+livre go > quai
+wait 0.4
+ecrire choose gardien
+livre split
+wait 0.5
+livre merge
+wait 0.4
+livre has > gardien depuis onze ans
+# Une carte de Mind devient un chapitre pendant que le livre est ouvert.
+keep Une pensée du soir qui voudrait devenir un chapitre.
+wait 1
+livre append > Une pensée du soir
+wait 0.4
+livre has > voudrait devenir un chapitre
+# Les vraies pages, une couverture à soi, les quatre fichiers.
+livre style > moderne
+livre mode > Feuilleter
+wait 1
+livre own > @/IMG_4031.jpg
+livre mode > Couverture
+wait 0.6
+livre export
+livre mode > Écrire
+wait 0.4
+ecrire end
+type Un dernier mot.
+quit
+---relance---
+wait 1
+focus Le Gardien des marées
+wait 1
+livre has > Un dernier mot.
+livre has > voudrait devenir un chapitre
+# L'export de la bibliothèque emporte le livre, en clair lui aussi.
+focus rien
+wait 1
+export @sortie
+expect Livres

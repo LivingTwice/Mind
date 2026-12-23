@@ -1,0 +1,26 @@
+size 1440 900
+wait 2
+known
+open Moon Safari
+wait 1.4
+touch fiche album
+close
+wait 0.8
+known
+open Le Petit Prince
+wait 1.4
+touch fiche livre
+close
+wait 0.8
+known
+open recipe
+wait 1.4
+touch fiche recette
+close
+wait 0.8
+known
+open palette
+wait 1.4
+touch fiche palette
+close
+wait 0.8

@@ -1,0 +1,15 @@
+# La couverture et le lien se choisissent à la main, et une nouvelle analyse n'y touche pas.
+wait 1
+adopt livres La nuit des temps Barjavel
+soon 40 about nuit des temps > Barjavel
+habille nuit des temps > La nuit des temps René Barjavel
+soon 20 porte-la-mienne nuit des temps
+mene nuit des temps > https://www.babelio.com/livres/Barjavel-La-Nuit-des-temps/3018
+mene nuit des temps > ? babelio.com
+portes nuit des temps > Goodreads, Babelio
+relit nuit des temps
+wait 3
+settle 45
+porte-la-mienne nuit des temps
+mene nuit des temps > ? babelio.com
+expect 1 babelio

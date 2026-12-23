@@ -1,0 +1,6 @@
+size 1440 900
+wait 2
+éclairs 4 pression
+wheel 620
+wait 1
+éclairs 4 pression

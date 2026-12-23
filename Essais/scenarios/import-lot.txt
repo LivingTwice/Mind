@@ -1,0 +1,10 @@
+# Un gros lot en deux gestes serrés : tout entre une fois, rien ne reste en l'air.
+size 1200 800
+drag 600 400 @lot/a
+drag 600 400 @lot/b
+calm 60
+mine 60
+drag 600 400 @lot/a
+calm 60
+mine 60
+idle

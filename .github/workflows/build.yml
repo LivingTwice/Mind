@@ -1,0 +1,24 @@
+name: Build
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Image recognition model
+        uses: actions/cache@v6
+        with:
+          path: Mind/Resources/Regard.mlpackage/Data/com.apple.CoreML/weights/weight.bin
+          key: regard-${{ hashFiles('Outils/regard/telecharger.sh') }}
+      - name: Fetch and check the model
+        run: ./Outils/regard/telecharger.sh
+      - name: Build the app
+        run: ./build.sh
+      - name: Test the rules
+        run: MIND_APP="$PWD/Mind.app" ./Essais/lancer.sh unites

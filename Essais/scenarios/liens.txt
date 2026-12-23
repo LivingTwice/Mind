@@ -1,0 +1,28 @@
+# Ce que deviennent les liens collés : chacun ce qu'il montre, pas la page qui le montre. Demande Internet.
+size 1200 800
+calm on
+keep https://www.imdb.com/title/tt1375666/\nhttps://www.discogs.com/master/556257-Daft-Punk-Random-Access-Memories\nhttps://genius.com/Daft-punk-get-lucky-lyrics
+wait 1
+mine 3
+keep https://www.senscritique.com/livre/l_etranger/138554
+keep https://www.youtube.com/watch?v=aircAruvnKk
+keep https://commons.wikimedia.org/wiki/File:Cat03.jpg
+keep https://paulgraham.com/greatwork.html
+keep https://www.allocine.fr/series/ficheserie_gen_cserie=19156.html
+keep https://www.gutenberg.org/ebooks/1342
+keep https://www.fnac.com/a1177763/Antoine-de-Saint-Exupery-Le-Petit-Prince
+settle 80
+mine 10
+nature Stranger Things > Série
+nature Pride and Prejudice > Livre
+nature Petit Prince > Livre
+nature Inception > Film
+nature Random Access Memories > Album
+nature Get Lucky > Single
+nature étranger > Livre
+nature neural network > Vidéo
+nature How to Do Great Work > Article
+# Un site entier, page après page, qui se lit ensuite hors ligne.
+keep https://sive.rs/
+settle 40
+site sive.rs > 15

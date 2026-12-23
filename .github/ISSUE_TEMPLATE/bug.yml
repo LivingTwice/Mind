@@ -1,0 +1,25 @@
+name: Bug
+description: Something doesn't work as it should · Quelque chose ne marche pas comme prévu
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "English or French, as you like. **Check that your text and screenshots show nothing private.**\n\nEn français ou en anglais. **Vérifie que ton texte et tes captures ne montrent rien de privé.**"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens? · Que se passe-t-il ?
+      description: And what did you expect? · Et qu'attendais-tu ?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again · Comment le revoir
+      placeholder: "1.\n2.\n3."
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Mind and macOS versions · Versions de Mind et de macOS
+      placeholder: "Mind 2.0, macOS 26.5, M2"
+    validations: { required: true }

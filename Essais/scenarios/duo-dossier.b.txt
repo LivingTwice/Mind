@@ -1,0 +1,15 @@
+size 1000 700
+examples off
+soon 40 once bleu
+await pose
+signal vu
+await gate
+soon 20 has Rescapée > malgré les fichiers abîmés
+mine 2
+signal survecu
+await refait
+soon 40 has Rescapée > après la disparition
+mine 2
+files bleu
+spacelist Refuge
+signal fini

@@ -1,0 +1,20 @@
+# Une chose, puis une autre juste après : chaque geste ne garde que ce qu'il porte.
+size 1200 800
+drag 600 400 @/essai.pdf
+drag 600 400 @/bleu.jpg
+drag 600 400 @/Camille-02_Au-bord-du-lac_03m12_480p.mp4
+drag 600 400 @/rose.jpg
+drag 600 400 @/dimanche.md
+drag 600 400 image:@/trame.png
+drag 600 400 Une phrase attrapée au vol dans un livre
+wait 4
+mine 7
+once essai
+once bleu
+once Camille-02_Au-bord-du-lac_03m12_480p
+once rose
+once dimanche
+once Une phrase attrapée
+settle 60
+mine 7
+idle

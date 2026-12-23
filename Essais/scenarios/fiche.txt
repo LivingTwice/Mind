@@ -1,0 +1,35 @@
+# Une longue description se déplie et se replie ; un livre se referme sous le clic, et ne se lit que par son bouton.
+size 1380 880
+examples off
+adopt livres La nuit des temps Barjavel
+file @/lanterne.epub
+settle 40
+open La nuit des temps
+wait 1.8
+bouton Lire la suite
+presser Lire la suite
+wait 1
+wheel 900 1180 400
+wait 0.6
+bouton Replier
+shot deplie
+presser Replier
+wait 1.2
+bouton Lire la suite
+bouton - Replier
+shot replie
+close
+wait 0.8
+open lanterne
+wait 2.2
+click 660 440
+wait 1.4
+lecture? off
+shot ferme
+click 480 440
+wait 1.4
+lecture? off
+shot rouvert
+presser Lire
+wait 2
+lecture? on

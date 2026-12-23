@@ -1,0 +1,9 @@
+size 1000 700
+soon 20 cloud calme
+demo 30
+signal vide
+await pose
+soon 20 once Carnet
+soon 20 demo 0
+soon 10 cloud calme
+signal vu

@@ -1,0 +1,14 @@
+name: Idea · Idée
+description: Something Mind could do, or do better · Quelque chose que Mind pourrait faire, ou mieux faire
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do? · Que cherches-tu à faire ?
+      description: The need matters more than the solution. · Le besoin compte plus que la solution.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help? · Qu'est-ce qui t'aiderait ?

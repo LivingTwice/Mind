@@ -1,0 +1,28 @@
+# Un dossier abîmé ou supprimé n'efface rien : il se reconstruit tout seul.
+size 1000 700
+examples off
+file @/bleu.jpg
+note Rescapée
+space Refuge
+settle 45
+soon 20 cloud calme
+signal pose
+await vu
+spoil Cartes/abime.json
+spoil Espaces/abime.json
+spoil Cartes/À traduire 2.json
+memo Rescapée > malgré les fichiers abîmés
+soon 20 cloud calme
+signal gate
+await survecu
+vanish
+wait 1
+mine 2
+memo Rescapée > après la disparition
+soon 40 shared Cartes 2
+soon 20 shared Fichiers 1
+soon 20 cloud calme
+mine 2
+spacelist Refuge
+signal refait
+await fini

@@ -1,0 +1,169 @@
+# Comment présenter au modèle les mots dont le nom seul prête à confusion. « ; » sépare plusieurs façons de dire.
+# Les leurres commencent par « ~ » : quand l'un d'eux gagne, l'image ne montre rien que l'on puisse nommer.
+~fond | a plain solid color background ; a blank empty image
+~matiere | a paper texture ; a fabric texture ; a leather texture ; a concrete texture
+~bruit | random noise ; tv static
+~degrade | a blurry colorful gradient background
+~formes | abstract geometric shapes
+football | american football
+soccer | a soccer ball ; a soccer game ; soccer players
+hockey | ice hockey
+newfoundland | a newfoundland dog
+setter | a setter dog
+retriever | a retriever dog
+seal | a seal, the animal
+record | a vinyl record
+cd | a compact disc
+track_rail | railroad tracks
+railroad | a railroad
+road_other | a road
+street | a city street
+dock | a wooden dock on the water
+boathouse | a boathouse on the shore
+harbour | a harbor with boats
+bar | a bar with drinks
+pool | a swimming pool
+rink | an ice rink
+grave | a cemetery
+blocks | toy building blocks
+banner | a web banner
+poultry | a hen
+drum | a drum kit ; drums
+turntable | a record player turntable
+billiards | a billiard ball ; a game of billiards
+archery | archery ; an archery target
+medal | a gold medal ; an olympic medal
+berry | berries
+plum | plums, the fruit
+glove_other | gloves
+pepper_veggie | bell peppers
+nut | nuts
+wheat | wheat
+grain | grains and cereals
+herb | cooking herbs
+mustard | mustard condiment
+moon | the moon
+sun | the sun
+snow | a snowy landscape
+night_sky | the night sky
+sunset_sunrise | a sunset ; a sunrise
+haze | fog ; mist
+chaise | a chaise longue
+crane_construction | a construction crane
+cabinet | a cabinet
+interior_room | the interior of a room
+interior_shop | the inside of a shop
+workspace | a desk setup
+living_room | a living room ; interior design of a living room
+wagon | a horse wagon
+van | a van
+currency | banknotes
+pen | a pen
+tire | a car tire
+bell | a bell
+sign | a sign
+frame | a picture frame
+ring | a ring, jewelry
+people | people
+christmas_decoration | christmas decorations
+straw_hay | hay bales
+rocks | rocks ; rocks in the sea
+hill | hills
+desert | a desert landscape
+canyon | a canyon
+goddess | a goddess
+deity | a deity ; a god
+angel | an angel with wings
+demon | a demon
+mythological_scene | a mythological scene
+king | a king wearing a crown
+queen | a queen wearing a crown
+knight | a knight
+warrior | an ancient warrior
+monk | a monk
+team | a sports team
+eye | a close-up of an eye
+lips | lips ; a lipstick kiss mark
+hands | hands
+couple | a couple in love
+macaw | a macaw parrot
+robin | a robin, the bird
+mouse_animal | a mouse, the animal
+bat_animal | a bat, the animal
+coral | coral
+lotus | a lotus flower
+poppy | a poppy flower ; poppies
+iris_flower | an iris flower
+cherry_blossom | cherry blossoms ; a cherry blossom branch
+succulent | a succulent plant
+aloe | an agave plant ; an aloe plant
+leaf | a leaf ; large leaves
+logs | a pile of logs ; firewood
+modern_architecture | modern architecture
+brutalist_architecture | a brutalist building
+temple | a temple ; a japanese temple
+fortress | a fortress ; a fort
+columns | ancient columns
+wall | a wall
+roof_tiles | roof tiles
+coast | a coast ; a coastline
+cove | a cove
+fjord | a fjord
+field | a crop field
+waves | ocean waves
+sandstone | sandstone rock formations
+sand | sand
+night_city | a city at night
+rooftops | city rooftops
+zen_garden | a zen garden with raked sand
+earth | the planet Earth from space
+outer_space | outer space
+golden_hour | golden hour light
+neon | neon lights
+backlight | a silhouette against the light
+smoke | smoke
+sunbeams | rays of light
+gradient | a color gradient
+iridescent | iridescent colors
+render | a 3d render
+film_still | a film still
+macro | a macro photograph
+aerial | an aerial photograph
+illustrations | a flat vector illustration ; an illustration
+painting | a painting
+pencil_drawing | a pencil sketch ; a pencil drawing
+album_cover | an album cover
+poster | a poster design
+interface | a user interface screenshot
+screenshot | a screenshot
+glitch | glitch art
+surrealism | a surrealist artwork
+psychedelic | psychedelic art
+old_photo | an old vintage photograph
+statue | a statue
+sculpture | a marble sculpture
+bust | a bust sculpture
+buddha | a buddha statue
+armor | armor
+crown | a crown
+halo | a halo around a head
+wings | wings
+veil | a person wearing a veil
+key | a key
+letter | a handwritten letter
+stamp | a postage stamp
+cross | a christian cross
+altar | an altar
+tarot | tarot cards
+crystal | a crystal
+yin_yang | a yin and yang symbol
+chalk | chalk
+fashion | fashion photography
+ritual | a ritual ceremony ; a blessing
+embrace | people embracing
+kiss | people kissing
+prayer | a person praying
+jumping | a person jumping
+fortune_cookie | a fortune cookie
+sand_dollar | a sand dollar
+classic_car | a classic car

@@ -1,0 +1,34 @@
+# Tout ce qui peut sortir de Mind, écrit pour de vrai, puis le panneau.
+size 1440 900
+calm on
+keep # Compte rendu\nDu **gras**, un [lien](https://exemple.org), une note^[En bas.].\n\n- un\n- deux\n\n| Poste | Montant |\n| --- | --- |\n| Papier | 12,50 € |
+file @/bleu.jpg,@/rose.jpg
+settle
+exporter Compte rendu > note
+exporter bleu,rose > photos
+exporter Sommets > image
+exporter Rimbaud > citation
+exporter Dunes > palette
+exporter Luxembourg > lieu
+exporter Ressort > code
+exporter Tarte aux figues > recette
+exporter faire moins > article
+exporter Gymnop > disque
+exporter Compte rendu,Rimbaud,Tarte aux figues,Petit Prince,Sommets > lot
+exporter Compte rendu,Rimbaud > separes > markdown,pdf > separes
+exporter Compte rendu,Rimbaud > pages > pdf,word > pages > tags
+sortie Compte rendu
+wait 1.2
+shot note
+sortie off
+wait 0.4
+sortie Rimbaud
+wait 1.2
+shot citation
+sortie off
+wait 0.4
+sortie Compte rendu,Rimbaud,Petit Prince
+wait 1.2
+shot lot
+sortie off
+quit

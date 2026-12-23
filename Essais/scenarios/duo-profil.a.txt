@@ -1,0 +1,17 @@
+# Le profil et les goûts suivent la personne.
+size 1000 700
+examples off
+profile nom > Camille Dupont
+profile phrase > Curieuse de tout
+profile couleur > lagon
+profile forme > arche
+profile photo > @/rose.jpg
+soon 20 cloud calme
+note Tigre
+tag Tigre > felin
+rename felin > fauve
+soon 20 cloud calme
+signal pose
+await vu
+soon 20 me Camille D.|Curieuse de tout|violette|arche|true
+soon 10 cloud calme

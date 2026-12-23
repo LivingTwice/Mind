@@ -1,0 +1,39 @@
+# Ce qu'un navigateur dépose : les plis passent par l'exécutable lui-même, comme si Chrome l'appelait. Aucun réseau.
+size 1280 840
+calm on
+pli @/plis/article.json
+pli @/plis/passage.json
+pli @/plis/image.json
+wait 3
+settle 40
+mine 3
+nature L'horloge muette > Extrait
+once Un mur rose
+files Un mur rose
+# Le même article redéposé ne se dédouble pas, et un passage pris ensuite s'y surligne.
+pli @/plis/article.json
+wait 2
+mine 3
+harvest has une horloge qui ne sonnait plus
+# La page arrive d'abord, son texte juste après : une seule carte, qui se lit.
+pli @/plis/page-seule.json
+pli @/plis/suite.json
+wait 1
+settle 40
+mine 4
+nature Le phare oublié > Article
+harvest hasnt jetée
+only jetée > -
+wait 1
+tells Le phare oublié > jetée
+# Une note et des tags ajoutés depuis la page.
+pli @/plis/mot.json
+wait 1
+tagged Le phare oublié > phare, bord de mer
+# Gardée par erreur, reprise d'un mot.
+pli @/plis/page-erreur.json
+wait 1
+mine 5
+pli @/plis/oubli.json
+wait 1
+mine 4

@@ -1,0 +1,64 @@
+# Écrire une note : la typographie se fait toute seule, les marques s'effacent, on cherche, on remplace, on colle du texte riche.
+size 1320 860
+habit writeSpot off
+habit writeCentred off
+calm on
+note Essai de plume
+open Essai de plume
+wait 1.2
+ecrire end
+key return
+type Il dit "bonjour" et sort... -- L'eau d'hier !
+wait 0.3
+ecrire has Il dit «
+key return
+type Le mot juste, au bon endroit: voila
+wait 0.2
+key return
+ecrire put ```\nlet mind = "beau"\nfunc rien() { }\n```\nAprès le code, une note^[Une note de bas de page.] dans la phrase.\n## Un intertitre\n- une liste\n- [ ] une tâche\n
+wait 0.6
+ecrire choose mot juste
+wait 0.5
+key cmd+b
+wait 0.4
+ecrire has **mot juste**
+ecrire choose Un intertitre
+ecrire head 1
+wait 0.3
+ecrire has # Un intertitre
+ecrire hunt une
+wait 0.6
+ecrire swap UNE
+wait 0.4
+ecrire has UNE liste
+ecrire undo
+wait 0.3
+ecrire has une liste
+ecrire quit
+ecrire end
+ecrire paste <h2>Collé</h2><p>Du <b>gras</b> et un <a href="https://a.fr/x">lien</a></p><ul><li>un</li><li>deux</li></ul>
+wait 0.4
+ecrire has ## Collé\nDu **gras** et un [lien](https://a.fr/x)\n- un\n- deux
+ecrire choose bon endroit
+ecrire lift
+wait 0.5
+ecrire has [[bon endroit|
+# La page reste gardée après fermeture, puis après un redémarrage.
+close
+wait 0.8
+about Essai de plume > bonjour
+---relance---
+wait 1
+about Essai de plume > une liste
+open Essai de plume
+wait 1
+ecrire has Un intertitre
+# Une phrase à peine tapée n'est pas perdue quand on quitte.
+ecrire end
+type Dernière phrase avant de partir.
+quit
+---relance---
+wait 1
+open Essai de plume
+wait 1
+ecrire has Dernière phrase avant de partir.

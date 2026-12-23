@@ -1,0 +1,25 @@
+# Rien ne se publie par défaut : seul ce qui est nommé ici entre dans le dépôt.
+# Une bibliothèque Mind (Cartes, Textes, Fichiers, Profil.json…) posée dans ce dossier reste donc toujours privée.
+/*
+!/.gitignore
+!/.github/
+!/CONTRIBUTING.md
+!/Essais/
+!/LICENSE
+!/Mind/
+!/Mind.xcconfig
+!/Mind.xcodeproj/
+!/Outils/
+!/Partage/
+!/README.fr.md
+!/README.md
+!/SECURITY.md
+!/THIRD_PARTY.md
+!/build.sh
+!/docs/
+
+.DS_Store
+xcuserdata/
+__pycache__/
+# 184 Mo : telecharger.sh le récupère et le vérifie.
+/Mind/Resources/Regard.mlpackage/Data/com.apple.CoreML/weights/weight.bin*

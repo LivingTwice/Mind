@@ -1,0 +1,25 @@
+# La petite feuille garde ce qu'on y a laissé, sans le mêler à ce que propose le navigateur.
+size 1200 800
+calm on
+quick
+wait 1
+feuille une idée en route
+wait 1
+feuille-
+wait 1
+quick
+wait 1
+feuille? une idée en route
+quick venu du navigateur
+wait 1
+feuille? venu du navigateur
+quick
+wait 1
+feuille? une idée en route
+# Rendre la feuille vide : ces réglages sont ceux du Mac.
+feuille 
+wait 1
+feuille-
+quick
+wait 1
+feuille? 

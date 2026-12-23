@@ -1,0 +1,29 @@
+# Fermer aussitôt après un changement, ou effacer sans iCloud puis fermer : les autres l'apprennent quand même.
+size 1000 700
+examples off
+note Première
+note Condamnée
+space Provisoire
+soon 20 cloud calme
+signal pose
+await vu
+memo Première > écrit juste avant de fermer
+quit
+---relance---
+size 1000 700
+soon 10 has Première > écrit juste avant de fermer
+soon 20 cloud calme
+cloud off
+forget Condamnée
+erase Condamnée
+unspace Provisoire
+note Hors ligne
+quit
+---relance---
+size 1000 700
+absent Condamnée
+soon 20 cloud calme
+absent Condamnée
+spacelist
+signal efface
+await fini

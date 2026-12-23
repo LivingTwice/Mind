@@ -1,0 +1,11 @@
+size 1000 700
+examples off
+soon 30 me Camille Dupont|Curieuse de tout|lagon|arche|true
+await pose
+soon 20 has Tigre > fauve
+soon 20 renamed felin > fauve
+profile nom > Camille D.
+profile couleur > violette
+soon 20 cloud calme
+signal vu
+wait 1

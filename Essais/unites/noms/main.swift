@@ -1,0 +1,14 @@
+let want: [(String, String)] = [
+ ("Lucie-01_Les-petits-pas_06m19_480p", "Lucie 01 : Les petits pas"), ("Les-Carnets-de-Lucie_01_L-Autre-Bout", "Les Carnets de Lucie 01 : L’Autre Bout"),
+ ("150-Millions-d-Etoiles", "150 Millions d’Etoiles"), ("hf_20261219_103549_1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", ""),
+ ("Le.Voyage.Dans.La.Lune.French.Scan.eBooK-SCaN", "Le Voyage Dans La Lune"), ("photo1", ""), ("IMG_4032", ""), ("IMG_20261219_103549", ""), ("DSC00123", ""), ("Capture d’écran 2026-12-22 à 10.31.02", ""),
+ ("Capture d'écran 2026-12-22 à 10.31.02", ""), ("Screenshot 2026-12-22 at 10.31.02 AM", ""), ("ChatGPT Image 12 déc. 2026, 10_31_02", ""), ("Gemini_Generated_Image_x7fk2px7fk2p", ""), ("WhatsApp Image 2026-12-22 at 10.31.02", ""),
+ ("The.French.Dispatch.2021.1080p.BluRay.x264-GRP", "The French Dispatch"), ("Sans titre", ""), ("Sans titre 2", ""), ("Untitled", ""), ("unnamed (3)", ""), ("Document1", ""), ("ERkPnwzXsAEkRlP", ""), ("aGVsbG8gd29ybGQ", ""), ("annie-spratt-xyz123-unsplash", ""),
+ ("Facture EDF décembre 2026", "Facture EDF décembre 2026"), ("Rapport final", "Rapport final"), ("Final Fantasy VII", "Final Fantasy VII"), ("2001 L’Odyssée de l’espace", "2001 L’Odyssée de l’espace"), ("affiche_expo_final_v3", "Affiche expo"), ("LesPetitsPas", "Les Petits Pas"),
+ ("Le Petit Prince (Antoine de Saint-Exupéry) (Z-Library)", "Le Petit Prince (Antoine de Saint-Exupéry)"), ("Siddhartha -- Hesse -- Anna’s Archive", "Siddhartha -- Hesse"), ("cours de yoga (1)", "Cours de yoga"), ("bleu copie", "Bleu"), ("dimanche", ""), ("Recette du dimanche", "Recette du dimanche"),
+ ("01 - Moon Safari", "Moon Safari"), ("12 hommes en colère", "12 hommes en colère"), ("Never Gonna Give You Up [dQw4w9WgXcQ]", "Never Gonna Give You Up"), ("Conférence 1080p", "Conférence"), ("東京の夜", "東京の夜"), ("Camille-02_Au-bord-du-lac_03m12_480p", "Camille 02 : Au bord du lac"),
+ ("L%27%C3%A9t%C3%A9", "L'été"), ("20261222", ""), ("a", ""), ("", ""), ("Études sur l’optique — N° 1 : L’Optique pratique, L’Optique opposée aux arts du trait, Les Bienfaits de la lumière", "Études sur l’optique — N° 1 : L’Optique pratique, L’Optique opposée aux arts du trait, Les Bienfaits de la lumière"),
+ ("Le Chemin du Phare et de la Lune, Vol. 1\u{a0}: Pratiques avancées du dessin", "Le Chemin du Phare et de la Lune, Vol. 1\u{a0}: Pratiques avancées du dessin"), ("Sénèque à Lucilius — Volume III (1936–1937)", "Sénèque à Lucilius — Volume III (1936–1937)"), ("Abhijñānaśākuntalam — Drame complet des amants, plantes et présages", "Abhijñānaśākuntalam — Drame complet des amants, plantes et présages"), ("Allegro Andante Largo Presto", "Allegro Andante Largo Presto"), ("Le.Monde.2026-12-22", "Le Monde 2026 12 22"), ("lanterne", "Lanterne"), ("essai", "Essai")]
+var bad = 0
+for (a, b) in want { let r = Names.title(a); if r != b { bad += 1; print("✗ « \(a) » → « \(r) », voulu « \(b) »") } }
+print("\(want.count - bad)/\(want.count)")

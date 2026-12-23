@@ -1,0 +1,11 @@
+# Une vidéo entre comme vidéo, avec une image qui n'est pas son noir d'ouverture et des tags tirés d'elle. Rien d'autre n'entre avec.
+size 1200 800
+drag 600 400 @/Camille-02_Au-bord-du-lac_03m12_480p.mp4
+soon 20 newest Camille-02_Au-bord-du-lac_03m12_480p
+soon 5 says esprit
+mine 1
+settle 45
+bright Camille
+sober Camille
+dump Camille
+idle

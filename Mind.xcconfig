@@ -1,0 +1,4 @@
+// L'identifiant de l'app. Pour signer avec le tien sans le publier, écris « MIND_ID = … » dans Local.xcconfig, que git ignore.
+// The app's bundle identifier. To use your own, set MIND_ID in Local.xcconfig (ignored by git).
+MIND_ID = io.github.livingtwice.mind
+#include? "Local.xcconfig"

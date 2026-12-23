@@ -1,0 +1,51 @@
+size 1440 900
+wait 2
+known
+open article
+wait 1.4
+touch fiche article
+read
+wait 1
+touch lecture article
+close
+wait 0.8
+known
+open Dimanche
+wait 1.4
+touch fiche note
+menu 3 + Ranger
+close
+wait 0.8
+known
+focus Dimanche
+wait 1.5
+touch écriture en grand
+focus rien
+wait 1
+file @/lanterne.epub,@/essai.pdf
+wait 1
+settle 40
+wait 1
+known
+open lanterne
+wait 1
+read
+wait 2
+touch livre ouvert
+tome drawer contents
+wait 1
+touch sommaire
+close
+wait 1
+known
+open essai
+wait 1
+read
+wait 2
+touch document ouvert
+close
+wait 1
+quick
+wait 1
+stage quick
+touch capture rapide

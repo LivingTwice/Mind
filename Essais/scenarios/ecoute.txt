@@ -1,0 +1,45 @@
+# Un album s'écoute en entier, un seul titre est un single, et sans YouTube il reste les extraits.
+size 1380 880
+examples off
+adopt albums Thriller Michael Jackson
+adopt albums I Don't Johnny Orlando
+settle 40
+nature Thriller > Album
+nature I Don't > Single
+entiers Thriller > 9
+entiers I Don't > 1
+open Thriller
+wait 1.6
+presser Écouter
+entendre 2
+entier? on
+page-web on
+key space
+wait 0.8
+muet
+key space
+entendre 1
+aller 100
+wait 1
+key alt+right
+wait 0.6
+temps 103 112
+close
+wait 1
+playing
+# Un numéro refusé cède la place à une autre édition.
+arrêter
+fausser Thriller > 2
+morceau Thriller > 2
+entendre 2
+entier? on
+arrêter
+wait 6
+page-web off
+couper on
+morceau Thriller > 3
+entendre 2
+entier? off
+arrêter
+muet
+couper off

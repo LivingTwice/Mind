@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>fr</string>
+	<key>CFBundleDisplayName</key>
+	<string>Mind</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Contenus à garder</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>None</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.image</string>
+				<string>public.movie</string>
+				<string>public.audio</string>
+				<string>public.plain-text</string>
+				<string>public.source-code</string>
+				<string>com.adobe.pdf</string>
+				<string>net.daringfireball.markdown</string>
+				<string>org.idpf.epub-container</string>
+				<string>public.rtf</string>
+				<string>public.html</string>
+				<string>com.apple.web-internet-location</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleName</key>
+	<string>Mind</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>2.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).link</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mind</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Pour garder la page ouverte dans ton navigateur ou les fichiers choisis dans le Finder, quand tu le demandes.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Pour garder le morceau d’écran que tu traces, quand tu le demandes.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Pour garder les fichiers du Bureau que tu confies à Mind.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Pour garder les fichiers de Documents que tu confies à Mind.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Pour garder les fichiers de Téléchargements que tu confies à Mind.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Déverrouiller Mind.</string>
+	<key>NSFileProviderDomainUsageDescription</key>
+	<string>Mind range dans iCloud Drive ce que tes Macs s’échangent : cartes, fichiers, espaces et profil.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 LivingTwice. Logiciel libre, licence GPL-3.0.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Garder dans Mind</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>keepInMind</string>
+			<key>NSPortName</key>
+			<string>Mind</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.utf8-plain-text</string>
+				<string>public.url</string>
+				<string>public.file-url</string>
+				<string>public.image</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Carte Mind</string>
+			<key>UTTypeIdentifier</key>
+			<string>io.github.livingtwice.mind.card</string>
+		</dict>
+	</array>
+</dict>
+</plist>

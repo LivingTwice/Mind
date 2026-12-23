@@ -1,0 +1,46 @@
+# Selon l'endroit du dépôt : dans un espace, sur une tuile, sur une fiche ouverte, sur l'icône de la barre des menus.
+size 1440 900
+page Grand air
+wait 1.2
+drag 700 700 @/bleu.jpg
+wait 1.5
+within bleu > Grand air
+page À écouter
+wait 1.2
+drag 700 700 @/bleu.jpg
+wait 1.5
+within bleu > Grand air
+within bleu > À écouter
+mine 1
+page all
+wait 1.2
+drag 908 500 @/rose.jpg
+wait 1.5
+mine 2
+newest rose
+face Perfect Days
+open Perfect Days
+wait 1.2
+drag 500 450 @/vert.jpg
+wait 3
+refaced Perfect Days
+mine 2
+drag 500 450 @/essai.pdf
+wait 2
+mine 3
+close
+wait 1
+newest essai
+drag 600 500 @/fractale.jpg
+wait 1.5
+newest fractale
+mine 4
+tray @/lanterne.epub
+wait 2.5
+newest lanterne
+mine 5
+tray @/lanterne.epub
+wait 1.5
+mine 5
+settle 60
+idle

@@ -1,0 +1,33 @@
+# Le même fichier redonné, sous un autre nom ou deux fois dans le geste, ne fait jamais deux cartes.
+size 1200 800
+drag 600 400 @/bleu.jpg
+wait 1.5
+mine 1
+drag 600 400 @/bleu.jpg
+wait 1.5
+mine 1
+says Déjà
+drag 600 400 @/rose.jpg,@/rose.jpg
+wait 1.5
+mine 2
+drag 600 400 @/dossier
+wait 2
+mine 3
+drag 600 400 @/bleu.jpg,@/vert.jpg
+wait 2
+mine 4
+says déjà là
+drag 600 400 image:@/vert.jpg
+wait 1.5
+mine 4
+drag 600 400 @/dimanche.md
+wait 1.5
+mine 4
+drag 600 400 https://example.com/un-article
+wait 1.5
+drag 600 400 https://example.com/un-article
+wait 1.5
+mine 5
+settle 45
+mine 5
+idle

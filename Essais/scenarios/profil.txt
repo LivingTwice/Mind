@@ -1,0 +1,30 @@
+# Le profil se crée, se retouche, s'efface et revient. La fenêtre s'ouvre en grand.
+wait 1
+wide
+size 1300 860
+wide off
+me ||braise|cercle|false
+panel profile
+wait 1
+known
+shot creer
+profile nom > Camille Dupont
+profile phrase > Curieuse de tout
+profile photo > @/rose.jpg
+profile forme > galet
+profile couleur > lagon
+wait 0.6
+me Camille Dupont|Curieuse de tout|lagon|galet|true
+shot connu
+panel off
+export @sortie
+quit
+---relance---
+wait 1
+wide
+me Camille Dupont|Curieuse de tout|lagon|galet|true
+restore @sortie
+me Camille Dupont|Curieuse de tout|lagon|galet|true
+profile rien
+restore @sortie
+me Camille Dupont|Curieuse de tout|lagon|galet|true

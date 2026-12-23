@@ -1,0 +1,62 @@
+# Une note prend une forme, cite, renvoie, change de forme, puis redevient une note sans rien perdre.
+size 1440 900
+calm on
+profile nom > Camille Aubin
+keep # Les villes et l'eau\nCe texte part d'une note.\n\n## Introduction\nL'eau façonne la ville.^[Une note de bas de page.]\n\n## Les crues\n### Mesurer\nOn mesure mal ce qui monte lentement.\n\n| Année | Hauteur |\n| --- | --- |\n| 1910 | 8,62 m |\n: Les grandes crues\n\n### Prévoir\nVoir le tableau.\n\n## Conclusion\nOn vit avec le fleuve.
+settle
+faire villes > memoire
+defaire
+texte villes > # Les villes et l'eau\nCe texte part d'une note.\n\n## Introduction\nL'eau façonne la ville.^[Une note de bas de page.]\n\n## Les crues\n### Mesurer\nOn mesure mal ce qui monte lentement.\n\n| Année | Hauteur |\n| --- | --- |\n| 1910 | 8,62 m |\n: Les grandes crues\n\n### Prévoir\nVoir le tableau.\n\n## Conclusion\nOn vit avec le fleuve.
+# La seconde fois, l'atelier est bien devant, et non la feuille de la note.
+faire villes > memoire
+livre roles > thanks,foreword,abstract,foreign,introduction,chapter,conclusion
+livre source > book > author=Backouche, Isabelle > title=La trace du fleuve > publisher=EHESS > year=2000
+livre source > article > author=Dupont, Jean > title=Mesurer la crue
+livre go > Les crues
+wait 0.6
+ecrire end
+type  Selon elle [@bac
+wait 0.6
+key return
+wait 0.4
+type , comme au [#tab
+wait 0.6
+key return
+wait 0.4
+type . Fin.
+wait 1
+shot citer
+ecrire has Selon elle [@backouche2000], comme au [#tab:les-grandes-crues]. Fin.
+livre label > [@backouche2000] > (Backouche, 2000)
+livre label > [@inconnue] > inconnue ?
+livre issues > Dupont
+livre side > Sources
+wait 0.5
+shot sources
+# Une clé change partout où elle est écrite.
+livre rename > backouche2000 > fleuve
+wait 0.6
+livre has > [@fleuve]
+livre become > these
+livre form > these
+livre has > [@fleuve]
+livre export
+defaire
+faire villes > livre
+livre sources > 2
+livre has > [@fleuve]
+defaire
+# Depuis la page elle-même : / puis le nom de la forme.
+focus villes
+wait 1
+ecrire end
+key return
+type /essai
+wait 0.5
+key return
+wait 1.4
+livre form > essai
+annuler
+wait 0.6
+nature villes > Note
+quit

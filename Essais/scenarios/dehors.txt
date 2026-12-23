@@ -1,0 +1,132 @@
+# Mind hors de sa fenêtre : la barre, le nid, ce qu'elle dit au-dessus des autres apps, et sa présence une fois fermée.
+size 1200 800
+examples
+calm 10
+# Les #mots de la fin sont des tags. Une couleur reste une couleur.
+morceaux Une idée #voyage #à-lire > Une idée > voyage,à lire
+morceaux https://exemple.fr #cuisine > https://exemple.fr > cuisine
+morceaux Un titre # pas un tag > Un titre # pas un tag
+morceaux #FF8800 #223344 > #FF8800 #223344
+morceaux #voyage > #voyage
+lecture-page https://exemple.fr/a\nUn titre > https://exemple.fr/a Un titre
+lecture-page favorites:// > -
+scripts
+# Écrire, puis garder d'une touche.
+quick
+wait 0.8
+quickshot barre-vide
+feuille La lanterne du phare #mer
+wait 0.8
+quickshot barre-texte
+barre garde
+wait 0.9
+barre? off
+mine 1
+newest La lanterne du phare
+tagged La lanterne du phare > mer
+# La barre retrouve ce que l'on a déjà gardé, et l'ouvre.
+quick
+wait 0.5
+feuille lanterne
+wait 0.9
+barre bas
+wait 0.4
+quickshot barre-memoire
+barre garde
+wait 0.9
+opened
+close
+wait 0.8
+# Échap referme et garde le brouillon ; vide, elle n'en laisse aucun.
+quick
+wait 0.5
+feuille 
+wait 0.3
+barre ferme
+wait 0.3
+barre? off
+# Lâcher sur la barre : un fichier, une image, un lien, un texte. Une carte de Mind n'y entre pas.
+quick
+wait 0.6
+lache barre carte:x
+lache barre @/rose.jpg
+calm 20
+barre? off
+holds rose > .jpg
+quick
+wait 0.5
+lache barre image:@/bleu.jpg
+calm 20
+mine 3
+quick
+wait 0.5
+lache barre Un mot lâché en passant
+wait 0.5
+newest Un mot lâché
+# Coller une image ou un fichier dans la barre le garde aussitôt.
+clip @/vert.jpg
+quick
+wait 0.5
+barre colle
+calm 20
+mine 5
+barre? off
+# La fenêtre se ferme : Mind quitte le Dock mais répond toujours.
+chuchote on
+retire
+window off
+veille on
+quick
+wait 0.6
+barre? on
+barre ferme
+nid on
+wait 0.6
+nid nid-loin
+nid près
+wait 0.6
+nid nid-pres
+lache nid @/dimanche.md
+wait 1
+chuchote? C’est dans ton esprit.
+chuchote mot-dehors
+nid off
+wait 0.4
+nid? off
+mine 6
+# Ce qui vient d'être gardé se reprend aussitôt.
+chuchote! Annuler
+wait 0.4
+chuchote? Oublié.
+mine 5
+# Le menu Partager dépose dans le courrier, et nulle part ailleurs.
+partage @/gardien.md,@/trame.png
+calm 20
+mine 7
+partage ! ../../../matiere
+mine 7
+# Le menu Partager a déjà dit que c’était gardé : Mind se tait dehors quelques secondes.
+wait 4
+# Un double ne s'annule pas : il se retrouve.
+quick
+wait 0.5
+lache barre @/rose.jpg
+calm 15
+chuchote? Déjà dans ton esprit
+mine 7
+chuchote! Ouvrir
+wait 0.9
+window on
+veille off
+opened
+close
+wait 0.6
+# Fermer par le bouton rouge revient au même, et rouvrir repose le verrou.
+shut
+wait 0.6
+window off
+veille on
+verrou
+wait 0.6
+window on
+veille off

@@ -1,0 +1,23 @@
+size 1200 800
+examples off
+calm on
+await pose
+soon 40 once Le Bac
+focus Le Bac
+wait 4
+livre has > plus de gardien
+signal lu
+await suite
+# Le livre est resté ouvert ici : le nouveau chapitre y paraît tout seul.
+wait 12
+livre has > odeur de cire
+livre go > lettre
+wait 0.6
+ecrire end
+ecrire put \nUne phrase venue de l'autre Mac.
+wait 1
+focus rien
+wait 1
+soon 20 cloud calme
+signal repris
+await fini

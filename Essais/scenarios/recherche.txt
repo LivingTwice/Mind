@@ -1,0 +1,51 @@
+# La barre de recherche montre ce que l'on demande, dans l'ordre, et rien d'autre. « only » compare la grille entière, pas un minimum.
+size 1280 840
+wait 1.5
+file @/lanterne.epub
+settle 40
+searching on
+# Des mots entiers, tous exigés, au singulier comme au pluriel.
+only lune > Voyage dans la Lune
+only lunes > Voyage dans la Lune
+only baudelaire fleurs > Fleurs du mal
+only montagnes > Sommets
+only recette > Tarte aux figues
+only livre lune > -
+# Un mot en cours de frappe suffit s'il n'existe rien d'exact.
+only foug > Fougères
+remark commence ainsi
+# Une faute, une oreille : la correction est dite.
+only bodelere > Fleurs du mal | Baudelaire
+remark baudelaire
+only rimbo > Rimbaud
+remark rimbaud
+# Ce qui n'existe pas ne ramène rien, ni voisines inventées.
+only xqzt > -
+kin? -
+remark -
+only chien > -
+kin? -
+# Un mot du texte n'est pas un résultat : il est cité, passage à l'appui.
+dump lanterne
+only comptant > -
+tells lanterne > comptant
+quest lanterne
+wait 4
+found 1
+close
+wait 1
+# Les couleurs se lisent sur ce qui domine.
+only #17181B > La route de l’Ouest
+only vert > Fougères
+sense vert
+# Entrée ne change jamais ce qui est montré.
+search lune
+wait 1
+commit
+only = > Voyage dans la Lune
+clear
+search livre
+wait 1
+commit
+only = > lanterne | Petit Prince | Fleurs du mal
+quit
