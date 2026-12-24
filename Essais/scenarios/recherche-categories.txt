@@ -1,0 +1,24 @@
+# Une carte n'a qu'une catégorie : la pile que l'on touche remplace la précédente. Un tag, lui, s'ajoute.
+size 1280 840
+wait 1.5
+searching on
+wait 1
+presser Films
+only = > Perfect Days | Voyage dans la Lune
+presser Livres
+only = > Petit Prince | Fleurs du mal
+search #poésie
+wait 1
+commit
+only = > Fleurs du mal
+clear
+# Au clavier, pareil.
+search type:film
+wait 1
+commit
+only = > Perfect Days | Voyage dans la Lune
+search livres
+wait 1
+commit
+only = > Petit Prince | Fleurs du mal
+quit

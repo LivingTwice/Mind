@@ -82,7 +82,11 @@ struct Query: Equatable {
         q.text = rest.joined(separator: " ")
         return q
     }
-    mutating func add(_ t: Token) { if !tokens.contains(where: { $0.id == t.id }) { tokens.append(t) } }
+    /// Une carte n'a qu'une catégorie : en choisir une autre remplace la première, à la même place. Les « sans … » et le reste se cumulent.
+    mutating func add(_ t: Token) {
+        guard !tokens.contains(where: { $0.id == t.id }) else { return }
+        if t.form == .kind, !t.not, let i = tokens.firstIndex(where: { $0.form == .kind && !$0.not }) { tokens[i] = t } else { tokens.append(t) }
+    }
 
     /// Un mot seul peut désigner un type, une couleur, une période ou un état.
     static func lone(_ word: String) -> Token? {

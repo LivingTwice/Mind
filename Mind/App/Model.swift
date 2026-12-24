@@ -243,7 +243,7 @@ final class Model {
             if !near.isEmpty { withAnimation(.glide) { kin = Array(near.prefix(12)); kinship = "Rien d’exact. Dans le même esprit :" } }
         }
     }
-    /// Entrée : ce que l'on a tapé devient un jeton et l'on continue à creuser. Ce qui est montré ne change jamais.
+    /// Entrée : ce que l'on a tapé devient un jeton et l'on continue à creuser. Ce qui est montré ne change jamais, sauf une catégorie qui en remplace une autre.
     func commit() {
         let parsed = Query.parse(query.text), shown = Set(results.map(\.id))
         var next = query
