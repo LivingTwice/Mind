@@ -78,8 +78,34 @@ enum Glossary {
             if kept, !out.contains(where: { book[$0]?.word == e.word }) { out.append(id) }
         }
         for x in [mood, style].compactMap({ $0?.id }) where !out.contains(where: { book[$0]?.word == book[x]?.word }) { out.append(x) }
+        return out + marks(near, bare: blank)
+    }
+    /// Une boutique montre un objet, c'est entendu : il suffit de dire lequel, même sans en être aussi sûr qu'ailleurs.
+    static func object(_ near: [String: Float]) -> String? {
+        near.filter { id, n in n >= 0.083 && (book[id].map { $0.nature == .thing && !shy.contains(id) } ?? (traits[id]?.axis == "o")) }.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
+    }
+    /// Les traits de l'image : son nom si elle est célèbre, puis sa technique, son style, sa matière, sa prise de vue. Chacun passe un seuil mesuré pour lui.
+    private static func marks(_ near: [String: Float], bare: Bool) -> [String] {
+        var out: [String] = []
+        for (axis, room) in [("k", 1), ("a", 1), ("i", 1), ("s", 1), ("m", 2), ("o", 1), ("v", 1), ("h", 1)] as [(Character, Int)] {
+            // Une image sans sujet, un aplat ou une texture : seul ce qui est flagrant se dit encore.
+            if bare, !["k", "a", "i", "s"].contains(axis) { continue }
+            let own = traits.compactMap { id, t -> (id: String, over: Float)? in guard t.axis == axis, let n = near[id], n >= t.floor + (bare ? 0.008 : 0) else { return nil }; return (id, n - t.floor) }.sorted { ($0.over, $1.id) > ($1.over, $0.id) }
+            out += own.prefix(room).filter { $0.over > own[0].over - 0.02 }.map(\.id)
+        }
         return out
     }
+    /// Ce que l'image a de célèbre : un monument, un tableau, une voiture, un personnage.
+    static func famous(_ ids: [String]) -> [String] { ids.compactMap { traits[$0] }.filter { ["k", "a"].contains($0.axis) }.flatMap { [$0.word, $0.more] }.filter { !$0.isEmpty }.reduce(into: []) { r, w in if !r.contains(w) { r.append(w) } } }
+    /// Ce que le nom d'un objet dit en toutes lettres, en français ou en anglais : « Side Chair » est une chaise, « Wool Cruiser » est en laine.
+    static func spoken(_ title: String) -> (thing: String?, stuff: [String]) {
+        let w = title.folded.words, grams = zip(w, w.dropFirst()).map { $0 + " " + $1 } + w
+        func find(_ g: String, _ shelf: [String: String]) -> String? { g.count < 3 ? nil : shelf[g] ?? (g.hasSuffix("s") ? shelf[String(g.dropLast())] : shelf[g + "s"]) }
+        return (grams.lazy.compactMap { find($0, goods) }.first, w.compactMap { find($0, stuffs) }.reduce(into: []) { r, x in if !r.contains(x) { r.append(x) } })
+    }
+    private static let goods: [String: String] = book.reduce(into: [:]) { r, x in if x.value.nature == .thing, !shy.contains(x.key), x.value.word.count > 2 { for n in [x.value.word.folded, x.key.replacingOccurrences(of: "_", with: " ")] where r[n].map({ $0 > x.key }) ?? true { r[n] = x.key } } }
+    private static let stuffs: [String: String] = traits.reduce(into: [:]) { r, x in if x.value.axis == "m" { r[x.value.word.folded] = x.value.word; r[x.key] = x.value.word } }
+    static func manners(_ ids: [String]) -> [String] { ids.compactMap { traits[$0] }.filter { !["k", "a"].contains($0.axis) }.map(\.word) }
     /// Compter les gens n'est pas l'affaire de ce regard.
     private static let crowd: Set = ["people", "adult", "child", "baby", "teen", "crowd", "one_person", "two_people", "group", "portrait", "duo_portrait", "group_portrait", "entertainer"]
     /// Si proches que l'un vaut l'autre : le plus net l'emporte, sans hésiter.
@@ -93,8 +119,12 @@ enum Glossary {
 
     // MARK: Dire
 
-    /// Les tags d'une image : ce qu'elle montre, la famille de ce qu'elle montre, où, quand. Jamais « ciel » ni « personne », qui iraient à la moitié des images.
-    static func tags(_ ids: [String], limit: Int = 6) -> [String] {
+    /// Tout ce qui range une image : d'abord ce qui la rend unique, puis ce qu'elle montre, puis comment elle est faite. « architecture brutaliste » dit déjà « brutalisme ».
+    static func tags(_ ids: [String]) -> [String] {
+        (famous(ids) + shown(ids) + manners(ids)).reduce(into: []) { r, w in if r.count < 10, !r.contains(where: { $0.folded == w.folded || w.count > 8 && $0.folded.contains(w.folded.prefix(8)) }) { r.append(w) } }
+    }
+    /// Ce qu'elle montre, la famille de ce qu'elle montre, où, quand. Jamais « ciel » ni « personne », qui iraient à la moitié des images.
+    static func shown(_ ids: [String], limit: Int = 6) -> [String] {
         let all = ids.compactMap { id in entry(id).map { (id: key(id), e: $0) } }, water = wet(all.map(\.id))
         var out: [String] = [], families: [String] = []
         for (id, e) in all where !mute.contains(id) || id == "grass" && id == all[0].id {
@@ -110,6 +140,8 @@ enum Glossary {
     }
     /// Le titre d'une image : son sujet, puis l'endroit ou le moment quand on les connaît. « Collines en bord de mer au coucher du soleil ».
     static func title(_ ids: [String]) -> String {
+        // « Tour Eiffel au coucher du soleil » : ce qui a un nom le garde.
+        if let k = ids.lazy.compactMap({ traits[$0] }).first(where: { $0.axis == "k" }) { let when = ids.lazy.compactMap { id in book[key(id)] }.first { $0.nature == .moment && !$0.tail.isEmpty && $0.rank > 0 }; return k.word.prefix(1).uppercased() + k.word.dropFirst() + (when.map { " " + $0.tail } ?? "") }
         let all = ids.compactMap { id in entry(id).map { (id: key(id), e: $0) } }; guard !all.isEmpty else { return "" }
         let water = wet(all.map(\.id)), light = all.first { $0.e.nature == .form && !$0.e.tail.isEmpty }
         let subjects = all.filter { [.being, .food, .thing, .activity].contains($0.e.nature) && !(["sand", "waves"].contains($0.id) && all.contains { $0.id == "beach" || $0.id == "island" }) }, folk = all.filter { $0.e.nature == .folk }.max { $0.e.rank < $1.e.rank }
@@ -158,6 +190,8 @@ enum Glossary {
     static func spelled(_ word: String) -> String? { spellings[word.lowercased()] }
     private static let spellings = Dictionary(book.values.map { ($0.word.lowercased(), $0.word) }, uniquingKeysWith: { a, _ in a })
     static func word(_ id: String) -> String? { let k = key(id); return mute.contains(k) || fickle.contains(k) ? nil : book[k]?.word }
+    /// Tout ce que l'œil a vu, en français : le mot et sa famille. « berger allemand » se trouve aussi à « chien ».
+    static func said(_ ids: [String]) -> [String] { ids.flatMap { id in traits[id].map { [$0.word, $0.more] } ?? entry(id).map { [$0.word, $0.family] } ?? [id.replacingOccurrences(of: "_", with: " ")] }.filter { !$0.isEmpty }.reduce(into: []) { r, w in if !r.contains(w) { r.append(w) } } }
     /// Ce qu'on taperait dans une banque d'images pour retrouver la même chose : des mots simples, en anglais, que tous les fonds connaissent.
     static func query(_ ids: [String]) -> [String] {
         ids.map(key).filter { book[$0] != nil && !lights.contains($0) && !["people", "adult", "one_person", "two_people", "group", "sky", "document", "printed_page", "screenshot"].contains($0) || $0 == "portrait" }
@@ -182,6 +216,22 @@ enum Glossary {
     private static let bland: Set = ["objet", "accessoire", "gens", "lieu", "loisir", "spectacle", "lecture", "portrait"]
     static let lights: Set = ["black_white", "chiaroscuro", "pastel"]
     private static let heads: [String: String] = { var h: [String: String] = [:]; for (id, e) in book where e.word == e.family { h[e.family] = id }; return h }()
+
+    /// Un trait et son seuil. `more` : la ville d'un monument, le peintre d'un tableau.
+    struct Trait { var word: String, axis: Character, floor: Float, more: String }
+    /// Une ligne « # axe », puis « étiquette=mot @seuil », et « >suite ». Les seuils viennent de photos témoins : voir Outils/regard.
+    static let traits: [String: Trait] = {
+        var out: [String: Trait] = [:], axis: Character = "k"
+        for line in signs.split(separator: "\n") {
+            if line.hasPrefix("#") { axis = line.dropFirst().trimmingCharacters(in: .whitespaces).first ?? "k"; continue }
+            for item in line.components(separatedBy: " · ") {
+                guard let eq = item.firstIndex(of: "="), let at = item.lastIndex(of: "@") else { continue }
+                let rest = item[item.index(after: at)...].components(separatedBy: " > ")
+                out[item[..<eq].description.clean] = Trait(word: item[item.index(after: eq)..<at].description.clean, axis: axis, floor: (Float(rest[0].clean) ?? 130) / 1000, more: rest.count > 1 ? rest[1].clean : "")
+            }
+        }
+        return out
+    }()
 
     /// Une ligne « # famille ; nature ; pluriel ; rang », puis « étiquette=mot », et « >fin » quand le mot sait finir un titre.
     static let book: [String: Entry] = {
@@ -391,5 +441,59 @@ enum Glossary {
     fashion=mode
     # ; a ; ; 3
     ritual=rituel · embrace=étreinte · kiss=baiser · prayer=prière · meditation=méditation · picnic=pique-nique · jumping=saut
+    """
+
+    private static let signs = """
+    # k : célèbre
+    eiffel_tower=tour Eiffel @126 > Paris · arc_triomphe=Arc de triomphe @126 > Paris · notre_dame=Notre-Dame de Paris @133 > Paris · sacre_coeur=Sacré-Cœur @137 > Paris · louvre=Louvre @126 > Paris · pompidou=Centre Pompidou @126 > Paris · haussmann=immeuble haussmannien @151 > Paris
+    mont_saint_michel=mont Saint-Michel @151 > France · versailles=Versailles @135 > France · big_ben=Big Ben @126 > Londres · tower_bridge=Tower Bridge @126 > Londres · liberty=statue de la Liberté @126 > New York · manhattan=Manhattan @126 > New York · times_square=Times Square @126 > New York
+    brooklyn_bridge=pont de Brooklyn @126 > New York · golden_gate=Golden Gate @126 > San Francisco · colosseum=Colisée @126 > Rome · pisa=tour de Pise @126 > Italie · venice=Venise @126 · florence=Florence @130 · sagrada=Sagrada Família @126 > Barcelone
+    alhambra=Alhambra @126 > Espagne · parthenon=Parthénon @126 > Athènes · santorini=Santorin @126 > Grèce · giza=pyramides de Gizeh @126 > Égypte · taj_mahal=Taj Mahal @126 > Inde · great_wall=Grande Muraille @126 > Chine · fuji=mont Fuji @126 > Japon
+    tokyo=Tokyo @150 · kyoto=Kyoto @126 · sydney_opera=opéra de Sydney @126 > Sydney · burj=Burj Khalifa @126 > Dubaï · machu_picchu=Machu Picchu @126 > Pérou · christ_rio=Christ Rédempteur @126 > Rio de Janeiro · angkor=Angkor Vat @126 > Cambodge
+    petra=Pétra @126 > Jordanie · stonehenge=Stonehenge @126 > Angleterre · grand_canyon=Grand Canyon @129 > États-Unis · amsterdam=Amsterdam @126 · marrakech=Maroc @126 · iceland=Islande @126 · mona_lisa=La Joconde @126 > Léonard de Vinci
+    starry_night=La Nuit étoilée @126 > Van Gogh · great_wave=La Grande Vague @126 > Hokusai · pearl_earring=La Jeune Fille à la perle @126 > Vermeer · scream=Le Cri @126 > Munch · venus=La Naissance de Vénus @126 > Botticelli · porsche=Porsche @126 · ferrari=Ferrari @126
+    vespa=Vespa @126 · mini_car=Mini @126 · beetle=Coccinelle @126 · kombi=combi Volkswagen @126 · citroen_ds=Citroën DS @126 · deuche=2 CV @136 · defender=Land Rover @126
+    iphone=iPhone @126 > Apple · macbook=MacBook @126 > Apple · macintosh=Macintosh @134 > Apple · gameboy=Game Boy @126 > Nintendo · leica=Leica @126 · polaroid=Polaroid @148 · lego=Lego @126
+    eames_chair=fauteuil Eames @126 > Eames · mario=Super Mario @126 > Nintendo · pikachu=Pokémon @126 · batman=Batman @126 · star_wars=Star Wars @126 · spiderman=Spider-Man @126 · harry_potter=Harry Potter @126
+    barcelona_batllo=Casa Batlló @126 > Gaudí · park_guell=parc Güell @126 > Barcelone · lisbon=Lisbonne @126 · prague=Prague @126 · berlin_gate=porte de Brandebourg @126 > Berlin · hong_kong=Hong Kong @126 · las_vegas=Las Vegas @126
+    hollywood=Hollywood @126 > Los Angeles · hagia_sophia=Sainte-Sophie @126 > Istanbul · saint_basil=Saint-Basile @126 > Moscou · niagara=chutes du Niagara @126 · uluru=Uluru @126 > Australie · yosemite=Yosemite @126 > États-Unis · monument_valley=Monument Valley @126 > États-Unis
+    antelope=Antelope Canyon @126 > États-Unis · matterhorn=Cervin @126 > Alpes · etretat=Étretat @126 > Normandie · bali_terraces=Bali @126 · halong=baie d'Along @126 > Viêt Nam · cappadocia=Cappadoce @126 > Turquie · dolomites=Dolomites @126 > Italie
+    cinque_terre=Cinque Terre @126 > Italie · pont_du_gard=pont du Gard @126 > France · carcassonne=Carcassonne @126 > France · chambord=Chambord @128 > France · moulin_rouge=Moulin Rouge @126 > Paris · marseille=Marseille @126 · flatiron=Flatiron Building @126 > New York
+    empire_state=Empire State Building @126 > New York · fallingwater=Fallingwater @126 > Frank Lloyd Wright · guggenheim_bilbao=Guggenheim Bilbao @132 > Frank Gehry · guggenheim_ny=Guggenheim @126 > New York · habitat67=Habitat 67 @143 > Montréal · atomium=Atomium @126 > Bruxelles · neuschwanstein=Neuschwanstein @126 > Allemagne
+    moai=Île de Pâques @126 · chichen_itza=Chichén Itzá @126 > Mexique · guernica=Guernica @148 > Picasso · the_kiss=Le Baiser @126 > Klimt · creation_adam=La Création d'Adam @126 > Michel-Ange · last_supper=La Cène @126 > Léonard de Vinci · vitruvian=L'Homme de Vitruve @126 > Léonard de Vinci
+    nighthawks=Nighthawks @126 > Hopper · american_gothic=American Gothic @126 · liberty_people=La Liberté guidant le peuple @128 > Delacroix · medusa_raft=Le Radeau de la Méduse @139 > Géricault · wanderer=Le Voyageur contemplant une mer de nuages @126 > Friedrich · night_watch=La Ronde de nuit @126 > Rembrandt · meninas=Les Ménines @126 > Velázquez
+    garden_delights=Le Jardin des délices @126 > Jérôme Bosch · venus_milo=Vénus de Milo @126 > Louvre · samothrace=Victoire de Samothrace @126 > Louvre · thinker=Le Penseur @126 > Rodin · david=David de Michel-Ange @126 > Michel-Ange · tutankhamun=Toutânkhamon @126 > Égypte antique · totoro=Totoro @126 > Studio Ghibli
+    mickey=Mickey @126 > Disney · snoopy=Snoopy @126 · tintin=Tintin @126 > Hergé · asterix=Astérix @126 · hello_kitty=Hello Kitty @126 · superman=Superman @126 · wonder_woman=Wonder Woman @126
+    iron_man=Iron Man @126 > Marvel · captain_america=Captain America @126 > Marvel · sonic=Sonic @126 · minecraft=Minecraft @126 · simpsons=Les Simpson @126 · godzilla=Godzilla @126 · gundam=Gundam @126
+    naruto=Naruto @126 · dragon_ball=Dragon Ball @126 · sailor_moon=Sailor Moon @126 · barbie=Barbie @126 · playmobil=Playmobil @126 · switch=Nintendo Switch @126 > Nintendo · playstation=PlayStation @126
+    xbox=Xbox @126 · apple_watch=Apple Watch @126 > Apple · airpods=AirPods @126 > Apple · ipad=iPad @126 > Apple · ipod=iPod @126 > Apple · imac_g3=iMac @126 > Apple · walkman=Walkman @126
+    converse=Converse @126 · jordan=Air Jordan @126 > Nike · adidas=Adidas @126 · dr_martens=Dr. Martens @126 · birkenstock=Birkenstock @126 · moka=cafetière italienne @126 · chemex=Chemex @126
+    kitchenaid=KitchenAid @126 · tesla=Tesla @126 · mustang=Mustang @126 · fiat500=Fiat 500 @126 · lamborghini=Lamborghini @126 · delorean=DeLorean @126 · bmw=BMW @126
+    mercedes=Mercedes @126 · renault4=Renault 4 @126 · harley=Harley-Davidson @126 · stratocaster=Stratocaster @126 · les_paul=Les Paul @126 · synth=synthétiseur @126 · hasselblad=Hasselblad @126
+    panton=chaise Panton @126 > Verner Panton · barcelona_chair=fauteuil Barcelona @126 > Mies van der Rohe · wassily=fauteuil Wassily @126 > Marcel Breuer · tolix=chaise Tolix @126 · bouroullec_ghost=chaise Louis Ghost @126 > Philippe Starck · rubiks=Rubik's Cube @126 · mars=Mars @126 > espace
+    saturn=Saturne @126 > espace · dna=ADN @126 > science · anatomy=anatomie @126 > science · tea_ceremony=cérémonie du thé @126 > Japon · sushi_plate=sushi @126 > cuisine japonaise · latte_art=latte art @126 > café
+    # a : artiste
+    van_gogh=Van Gogh @149 · monet=Monet @126 · klimt=Klimt @140 · matisse=Matisse @133 · mondrian=Mondrian @136 · kandinsky=Kandinsky @156 · hokusai=Hokusai @126
+    hopper=Hopper @128 · rembrandt=Rembrandt @131 · vermeer=Vermeer @126 · caravaggio=Caravage @135 · cezanne=Cézanne @144 · gauguin=Gauguin @135 · degas=Degas @126
+    schiele=Schiele @157 · modigliani=Modigliani @137 · rousseau=Douanier Rousseau @126 · mucha=Mucha @126 · banksy=Banksy @127 · haring=Keith Haring @126 · kusama=Kusama @126
+    klee=Paul Klee @148 · malevich=Malevitch @136 · hiroshige=Hiroshige @126
+    # i : technique
+    pencil=dessin au crayon @118 · isometric=isométrique @114 · line_art=dessin au trait @114 · movie_poster=affiche de film @114 · book_cover=couverture de livre @108 · packaging=emballage @95 · website=site web @114
+    icons=icônes @114 · pattern=motif @121 · embroidery=broderie @114 · tapestry=tapisserie @123 · carpet=tapis @114 · pottery=poterie @114 · meme=mème @114
+    # s : style
+    minimalist=minimalisme @98 · brutalist=brutalisme @119 · bauhaus=bauhaus @120 · vintage=vintage @108 · baroque=baroque @128 · gothic=gothique @128 · steampunk=steampunk @114
+    vaporwave=vaporwave @128 · pop_art=pop art @112 · impressionism=impressionnisme @127 · cubism=cubisme @130 · renaissance=Renaissance @133 · medieval=Moyen Âge @114 · antique=Antiquité @121
+    egyptian=Égypte antique @116 · japanese=Japon @122 · street_art=art urbain @118 · geometric=géométrique @121 · floral=motif floral @124
+    # m : matière
+    wood=bois @112 · marble=marbre @110 · leather=cuir @110 · concrete=béton @106 · glass=verre @115 · steel=métal @114 · brass=laiton @110
+    gold=or @110 · stone=pierre @115 · velvet=velours @118 · wool=laine @108 · denim=denim @110 · silk=soie @118 · rattan=rotin @110
+    terrazzo=terrazzo @110 · terracotta=terre cuite @120 · tiles_wall=carrelage @110 · lace=dentelle @110 · fur=fourrure @110 · rust=rouille @110
+    # o : objet
+    necklace=collier @110 · earrings=boucles d'oreilles @110 · sweater=pull @110 · trousers=pantalon @110 · skirt=jupe @110 · nails=manucure @110 · terrace=terrasse @110
+    tiny_house=petite maison @110
+    # v : vue
+    long_exposure=pose longue @117 · still_life=nature morte @120 · fashion_photo=photo de mode @111 · street_photo=photo de rue @121 · panorama=panorama @132 · analog=argentique @114
+    # h : ambiance
+    cozy=chaleureux @95 · dreamy=onirique @119 · serene=calme @125 · lonely=solitude @130 · romantic=romantique @112 · mysterious=mystérieux @120
     """
 }

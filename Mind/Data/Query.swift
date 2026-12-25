@@ -2,7 +2,7 @@ import Foundation
 
 /// Une recherche se compose de jetons validés et d'un texte libre en cours de frappe.
 struct Token: Identifiable, Equatable, Hashable, Codable {
-    enum Form: String, Codable { case kind, tag, color, date, site, state, text, like }
+    enum Form: String, Codable { case kind, tag, color, date, site, state, text, like, object, words, format }
     var form: Form
     var value: String
     var label: String
@@ -26,6 +26,9 @@ struct Token: Identifiable, Equatable, Hashable, Codable {
         case .state: sign + "est:" + value
         case .text: sign + "\"" + value + "\""
         case .like: sign + "comme:" + value
+        case .object: sign + "objet:\"" + value + "\""
+        case .words: sign + "texte:\"" + value + "\""
+        case .format: sign + "format:" + value
         }
     }
 }
@@ -34,7 +37,9 @@ struct Query: Equatable {
     var tokens: [Token] = []
     var text = ""
     var isEmpty: Bool { tokens.isEmpty && text.clean.isEmpty }
-    var rule: String { (tokens.map(\.source) + [text.clean]).filter { !$0.isEmpty }.joined(separator: " ") }
+    /// « chats || chiens » : chaque côté se cherche avec les mêmes jetons.
+    var rule: String { sides.map { t in (tokens.map(\.source) + [t]).filter { !$0.isEmpty }.joined(separator: " ") }.joined(separator: " || ") }
+    var sides: [String] { let s = text.components(separatedBy: "||").map(\.clean).filter { !$0.isEmpty }; return s.isEmpty ? [text.clean.trimmingCharacters(in: CharacterSet(charactersIn: "| "))] : s }
 
     static let states: [(value: String, label: String, words: [String])] = [
         ("todo", "Tâches", ["taches", "todo", "todos", "a faire"]), ("wanted", "Plus tard", ["plus tard", "a lire", "a voir", "a ecouter", "a visiter", "a acheter", "a cuisiner", "watchlist"]),
@@ -45,9 +50,11 @@ struct Query: Equatable {
 
     /// Reconnaît les jetons dans une phrase et laisse le reste en texte libre.
     static func parse(_ raw: String) -> Query {
+        // Une alternative reste entière : chaque côté sera relu à part.
+        if raw.contains("||") { return Query(text: raw.clean) }
         var q = Query()
         var rest: [String] = []
-        var s = " " + raw.clean.replacingOccurrences(of: "«", with: "\"").replacingOccurrences(of: "»", with: "\"") + " "
+        var s = " " + dated(raw.clean.replacingOccurrences(of: "«", with: "\"").replacingOccurrences(of: "»", with: "\"")) + " "
         for (words, make) in phrases {
             for w in words {
                 while let r = s.range(of: " \(w) ", options: [.caseInsensitive, .diacriticInsensitive]) {
@@ -67,6 +74,9 @@ struct Query: Equatable {
             case "tag": t = .tag(value)
             case "date": t = date(value)
             case "est": t = states.first { $0.value == value }.map { Token(form: .state, value: $0.value, label: $0.label) }
+            case "objet", "object": t = Token(form: .object, value: value.folded, label: value)
+            case "texte", "text": t = Token(form: .words, value: value, label: value)
+            case "format": t = Token(form: .format, value: value.folded.trimmingCharacters(in: CharacterSet(charactersIn: ".")), label: value.uppercased())
             case "comme": t = Token(form: .like, value: value, label: "Dans le même esprit")
             default:
                 if m[3] == "#" {
@@ -82,10 +92,10 @@ struct Query: Equatable {
         q.text = rest.joined(separator: " ")
         return q
     }
-    /// Une carte n'a qu'une catégorie : en choisir une autre remplace la première, à la même place. Les « sans … » et le reste se cumulent.
+    /// Une carte n'a qu'une catégorie, et qu'un jour où elle est arrivée : en choisir une autre remplace la première, à la même place. Les « sans … » et le reste se cumulent.
     mutating func add(_ t: Token) {
         guard !tokens.contains(where: { $0.id == t.id }) else { return }
-        if t.form == .kind, !t.not, let i = tokens.firstIndex(where: { $0.form == .kind && !$0.not }) { tokens[i] = t } else { tokens.append(t) }
+        if [.kind, .date].contains(t.form), !t.not, let i = tokens.firstIndex(where: { $0.form == t.form && !$0.not }) { tokens[i] = t } else { tokens.append(t) }
     }
 
     /// Un mot seul peut désigner un type, une couleur, une période ou un état.
@@ -98,57 +108,23 @@ struct Query: Equatable {
         return date(w)
     }
     private static let phrases: [([String], (String) -> Token?)] = [
-        (["la semaine dernière", "semaine dernière"], { _ in date("semaine-1") }), (["cette semaine"], { _ in date("semaine") }),
-        (["le mois dernier", "mois dernier"], { _ in date("mois-1") }), (["ce mois-ci", "ce mois"], { _ in date("mois") }),
-        (["l'année dernière", "l’année dernière", "an dernier"], { _ in date("annee-1") }), (["cette année"], { _ in date("annee") }),
-        (["aujourd'hui", "aujourd’hui"], { _ in date("aujourdhui") }),
         (["à lire", "à voir", "à regarder", "à écouter", "à visiter", "plus tard"], { _ in Token(form: .state, value: "wanted", label: "Plus tard") }),
         (["sans tags", "sans tag"], { _ in Token(form: .state, value: "untagged", label: "Sans tag") }),
         (["top of mind"], { _ in Token(form: .state, value: "pinned", label: "Top of Mind") })
     ]
-    static let months = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"]
-
-    static func date(_ word: String) -> Token? {
-        let w = word.folded
-        let label: String
-        switch w {
-        case "aujourdhui", "today": label = "Aujourd’hui"
-        case "hier", "yesterday": label = "Hier"
-        case "semaine": label = "Cette semaine"
-        case "semaine-1": label = "La semaine dernière"
-        case "mois": label = "Ce mois-ci"
-        case "mois-1": label = "Le mois dernier"
-        case "annee": label = "Cette année"
-        case "annee-1": label = "L’année dernière"
-        default:
-            if months.contains(w) { label = word.capitalized }
-            else if w.range(of: "^(19|20)\\d\\d(-\\d\\d(-\\d\\d)?)?$", options: .regularExpression) != nil { label = word }
-            else { return nil }
-        }
-        return Token(form: .date, value: w, label: label)
+    /// Ce qui ne peut être qu'une date devient un jeton. Ce qui est entre guillemets ou après deux-points n'est pas touché.
+    private static func dated(_ s: String) -> String {
+        guard !s.contains("\"") else { return s.components(separatedBy: "\"").enumerated().map { i, t in i % 2 == 0 && !t.hasSuffix(":") ? dated(t) : t }.joined(separator: "\"") }
+        let w = s.components(separatedBy: " "), sure = When.hits(w).filter(\.sure); guard !sure.isEmpty else { return s }
+        var out: [String] = [], i = 0
+        for h in sure { out += w[i..<h.words.lowerBound]; out.append("date:" + h.value); i = h.words.upperBound }
+        return (out + w[i...]).joined(separator: " ")
     }
-    static func interval(_ w: String) -> DateInterval? {
-        var cal = Calendar(identifier: .gregorian); cal.firstWeekday = 2; cal.timeZone = .current
-        let now = Date()
-        func unit(_ u: Calendar.Component, _ back: Int) -> DateInterval? { cal.date(byAdding: u, value: -back, to: now).flatMap { cal.dateInterval(of: u, for: $0) } }
-        switch w {
-        case "aujourdhui", "today": return unit(.day, 0)
-        case "hier", "yesterday": return unit(.day, 1)
-        case "semaine": return unit(.weekOfYear, 0)
-        case "semaine-1": return unit(.weekOfYear, 1)
-        case "mois": return unit(.month, 0)
-        case "mois-1": return unit(.month, 1)
-        case "annee": return unit(.year, 0)
-        case "annee-1": return unit(.year, 1)
-        default:
-            if let m = months.firstIndex(of: w) {
-                let year = cal.component(.year, from: now) - (m + 1 > cal.component(.month, from: now) ? 1 : 0)
-                return cal.date(from: DateComponents(year: year, month: m + 1)).flatMap { cal.dateInterval(of: .month, for: $0) }
-            }
-            let p = w.split(separator: "-").compactMap { Int($0) }
-            guard let y = p.first else { return nil }
-            let d = cal.date(from: DateComponents(year: y, month: p.count > 1 ? p[1] : 1, day: p.count > 2 ? p[2] : 1))
-            return d.flatMap { cal.dateInterval(of: p.count > 2 ? .day : p.count > 1 ? .month : .year, for: $0) }
-        }
+    /// Les dates possibles d'un texte, et ce qu'il en reste sans elles : « chats décembre 2024 ».
+    static func dates(_ s: String) -> [(token: Token, words: Set<String>, rest: String)] {
+        let w = s.components(separatedBy: " ")
+        return When.hits(w).compactMap { h in date(h.value).map { ($0, Set(w[h.words].flatMap { $0.folded.words }), (w[..<h.words.lowerBound] + w[h.words.upperBound...]).joined(separator: " ").clean) } }
     }
+    static func date(_ word: String) -> Token? { When.read(word).map { Token(form: .date, value: $0.value, label: When.label($0.value)) } }
+    static func interval(_ w: String) -> DateInterval? { When.span(w) }
 }

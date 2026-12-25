@@ -17,6 +17,16 @@ final class Database: @unchecked Sendable {
     let folder: URL
     let media: URL
 
+    /// Cette adresse est-elle déjà gardée ? Demandé par le coursier du navigateur, qui ne fait que lire.
+    static func holds(_ address: String, in folder: URL) -> Bool {
+        var db: OpaquePointer?, ask: OpaquePointer?; defer { sqlite3_finalize(ask); sqlite3_close(db) }
+        guard sqlite3_open_v2(folder.appending(path: "Library.sqlite").path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else { return false }
+        sqlite3_busy_timeout(db, 200)
+        guard sqlite3_prepare_v2(db, "SELECT 1 FROM cards WHERE json_extract(json,'$.url')=? AND json_extract(json,'$.kind')<>'highlight' AND json_extract(json,'$.deleted') IS NULL LIMIT 1", -1, &ask, nil) == SQLITE_OK else { return false }
+        sqlite3_bind_text(ask, 1, address, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+        return sqlite3_step(ask) == SQLITE_ROW
+    }
+
     init(folder: URL) throws {
         self.folder = folder
         media = folder.appending(path: "Media", directoryHint: .isDirectory)

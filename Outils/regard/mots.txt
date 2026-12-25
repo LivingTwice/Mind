@@ -167,3 +167,289 @@ jumping | a person jumping
 fortune_cookie | a fortune cookie
 sand_dollar | a sand dollar
 classic_car | a classic car
+# Les signes : matières, styles, techniques, lieux et œuvres célèbres. Leurs seuils, dans Glossary.swift, viennent de photos libres de Wikimedia Commons, comparées à toutes les autres.
+wood | wood grain texture ; a wooden object ; wood furniture
+marble | marble ; a marble surface
+leather | leather ; a leather object
+concrete | raw concrete ; a concrete building
+glass | a glass object ; transparent glass
+steel | shiny metal ; stainless steel ; chrome
+brass | brass ; a golden brass object
+gold | gold ; a gold object
+stone | stone wall ; carved stone
+velvet | velvet fabric
+wool | wool ; a knitted wool fabric
+denim | denim fabric
+silk | silk fabric
+rattan | rattan furniture ; wicker
+terrazzo | terrazzo floor
+terracotta | terracotta pottery ; terracotta
+tiles_wall | ceramic wall tiles ; a tiled wall
+lace | lace fabric
+fur | a fur coat ; fur
+rust | rusty metal
+minimalist | minimalist design ; a minimalist interior
+brutalist | brutalist architecture
+bauhaus | bauhaus design ; a bauhaus poster
+vintage | a vintage object ; vintage style ; retro style
+baroque | baroque style ; baroque architecture
+gothic | gothic architecture ; gothic style
+steampunk | steampunk
+vaporwave | vaporwave aesthetic ; synthwave
+pop_art | pop art
+impressionism | an impressionist painting
+cubism | a cubist painting
+renaissance | a renaissance painting
+medieval | medieval art ; a medieval illuminated manuscript
+antique | ancient greek or roman art ; ancient roman sculpture
+egyptian | ancient egyptian art
+japanese | japanese style ; traditional japan
+street_art | street art mural
+geometric | geometric pattern ; geometric design
+floral | floral pattern
+pencil | a pencil drawing ; a pencil sketch
+isometric | an isometric illustration
+line_art | line art ; a simple line drawing
+movie_poster | a movie poster
+book_cover | a book cover
+packaging | product packaging design
+website | a screenshot of a website homepage
+icons | a set of icons
+pattern | a seamless pattern
+embroidery | embroidery
+tapestry | a tapestry
+carpet | a rug ; a carpet
+pottery | handmade pottery
+meme | an internet meme with text
+long_exposure | a long exposure photograph with light trails
+still_life | a still life
+fashion_photo | a fashion editorial photograph
+street_photo | a street photography scene
+panorama | a wide panorama
+analog | an analog film photograph with grain ; a polaroid photo
+cozy | a cozy warm atmosphere ; a cozy room
+dreamy | a dreamy ethereal scene
+serene | a serene peaceful calm scene
+lonely | loneliness ; a lonely person
+romantic | a romantic scene ; a couple in love
+mysterious | a mysterious eerie scene
+eiffel_tower | the Eiffel Tower
+arc_triomphe | the Arc de Triomphe in Paris
+notre_dame | Notre-Dame de Paris cathedral
+sacre_coeur | the Sacré-Cœur basilica in Paris
+louvre | the Louvre pyramid
+pompidou | the Centre Pompidou in Paris
+haussmann | haussmann buildings in Paris ; a parisian street
+mont_saint_michel | Mont Saint-Michel
+versailles | the Palace of Versailles
+big_ben | Big Ben in London
+tower_bridge | Tower Bridge in London
+liberty | the Statue of Liberty
+manhattan | the Manhattan skyline in New York
+times_square | Times Square in New York
+brooklyn_bridge | the Brooklyn Bridge
+golden_gate | the Golden Gate Bridge
+colosseum | the Colosseum in Rome
+pisa | the Leaning Tower of Pisa
+venice | the canals of Venice with gondolas
+florence | the Florence cathedral dome
+sagrada | the Sagrada Familia in Barcelona
+alhambra | the Alhambra in Granada
+parthenon | the Parthenon in Athens
+santorini | Santorini white houses with blue domes
+giza | the pyramids of Giza ; the great sphinx
+taj_mahal | the Taj Mahal
+great_wall | the Great Wall of China
+fuji | Mount Fuji
+tokyo | a street in Tokyo at night ; Shibuya crossing
+kyoto | Fushimi Inari torii gates in Kyoto ; Kinkaku-ji golden pavilion
+sydney_opera | the Sydney Opera House
+burj | the Burj Khalifa in Dubai
+machu_picchu | Machu Picchu
+christ_rio | Christ the Redeemer in Rio de Janeiro
+angkor | Angkor Wat
+petra | Petra in Jordan
+stonehenge | Stonehenge
+grand_canyon | the Grand Canyon
+amsterdam | the canal houses of Amsterdam
+marrakech | a moroccan riad ; a marrakech souk
+iceland | icelandic landscape with waterfall and black sand
+mona_lisa | the Mona Lisa
+starry_night | The Starry Night by Van Gogh
+great_wave | The Great Wave off Kanagawa
+pearl_earring | Girl with a Pearl Earring
+scream | The Scream by Edvard Munch
+venus | The Birth of Venus by Botticelli
+van_gogh | a painting by Vincent van Gogh
+monet | a painting by Claude Monet ; water lilies by Monet
+klimt | a painting by Gustav Klimt
+matisse | a painting by Henri Matisse ; matisse paper cutouts
+mondrian | a painting by Piet Mondrian
+kandinsky | a painting by Wassily Kandinsky
+hokusai | a woodblock print by Hokusai
+hopper | a painting by Edward Hopper
+porsche | a Porsche car ; a porsche 911
+ferrari | a Ferrari car
+vespa | a Vespa scooter
+mini_car | a classic Mini Cooper car
+beetle | a Volkswagen Beetle car
+kombi | a Volkswagen Type 2 camper van
+citroen_ds | a Citroën DS car
+deuche | a Citroën 2CV car
+defender | a Land Rover Defender
+iphone | an iPhone
+macbook | a MacBook laptop
+macintosh | an original Apple Macintosh computer
+gameboy | a Nintendo Game Boy
+leica | a Leica camera
+polaroid | a Polaroid instant camera
+lego | lego bricks
+eames_chair | an Eames lounge chair
+mario | Super Mario
+pikachu | Pikachu ; pokemon
+batman | Batman
+star_wars | Darth Vader ; a star wars stormtrooper
+spiderman | Spider-Man
+harry_potter | Hogwarts castle ; Harry Potter
+necklace | a necklace
+earrings | earrings
+sweater | a sweater
+trousers | trousers
+skirt | a skirt
+nails | nail art
+terrace | a terrace with outdoor furniture
+tiny_house | a tiny house
+barcelona_batllo | Casa Batlló by Gaudí
+park_guell | Park Güell in Barcelona
+lisbon | a yellow tram in Lisbon
+prague | Charles Bridge in Prague ; Prague old town
+berlin_gate | the Brandenburg Gate in Berlin
+hong_kong | the Hong Kong skyline
+las_vegas | the Las Vegas strip
+hollywood | the Hollywood sign
+hagia_sophia | Hagia Sophia in Istanbul
+saint_basil | Saint Basil's Cathedral in Moscow
+niagara | Niagara Falls
+uluru | Uluru Ayers Rock
+yosemite | Yosemite valley
+monument_valley | Monument Valley buttes
+antelope | Antelope Canyon
+matterhorn | the Matterhorn
+etretat | the cliffs of Étretat
+bali_terraces | rice terraces in Bali ; a balinese temple
+halong | Ha Long Bay
+cappadocia | hot air balloons in Cappadocia
+dolomites | the Dolomites mountains Tre Cime
+cinque_terre | Cinque Terre colorful village
+pont_du_gard | the Pont du Gard roman aqueduct
+carcassonne | the medieval city of Carcassonne
+chambord | the Château de Chambord
+moulin_rouge | the Moulin Rouge in Paris
+marseille | Marseille old port and Notre-Dame de la Garde
+flatiron | the Flatiron Building
+empire_state | the Empire State Building
+fallingwater | Fallingwater house by Frank Lloyd Wright
+guggenheim_bilbao | the Guggenheim Museum Bilbao
+guggenheim_ny | the Guggenheim Museum in New York
+habitat67 | Habitat 67 in Montreal
+atomium | the Atomium in Brussels
+neuschwanstein | Neuschwanstein Castle
+moai | moai statues on Easter Island
+chichen_itza | the Chichen Itza pyramid
+guernica | Guernica by Picasso
+the_kiss | The Kiss by Gustav Klimt
+creation_adam | The Creation of Adam by Michelangelo
+last_supper | The Last Supper by Leonardo da Vinci
+vitruvian | the Vitruvian Man
+nighthawks | Nighthawks by Edward Hopper
+american_gothic | American Gothic by Grant Wood
+liberty_people | Liberty Leading the People by Delacroix
+medusa_raft | The Raft of the Medusa by Géricault
+wanderer | Wanderer above the Sea of Fog by Caspar David Friedrich
+night_watch | The Night Watch by Rembrandt
+meninas | Las Meninas by Velázquez
+garden_delights | The Garden of Earthly Delights by Hieronymus Bosch
+venus_milo | the Venus de Milo statue
+samothrace | the Winged Victory of Samothrace
+thinker | The Thinker by Rodin
+david | Michelangelo's David statue
+tutankhamun | the golden mask of Tutankhamun
+rembrandt | a painting by Rembrandt
+vermeer | a painting by Johannes Vermeer
+caravaggio | a painting by Caravaggio
+cezanne | a painting by Paul Cézanne
+gauguin | a painting by Paul Gauguin tahiti
+degas | a painting of dancers by Edgar Degas
+schiele | a drawing by Egon Schiele
+modigliani | a portrait by Amedeo Modigliani
+rousseau | a jungle painting by Henri Rousseau
+mucha | an art nouveau poster by Alphonse Mucha
+banksy | a Banksy stencil graffiti
+haring | Keith Haring art
+kusama | Yayoi Kusama polka dots pumpkin
+klee | a painting by Paul Klee
+malevich | a suprematist painting by Kazimir Malevich
+hiroshige | a woodblock print by Hiroshige
+totoro | Totoro ; my neighbor totoro
+mickey | Mickey Mouse
+snoopy | Snoopy peanuts comic
+tintin | Tintin and Snowy by Hergé
+asterix | Asterix and Obelix
+hello_kitty | Hello Kitty
+superman | Superman
+wonder_woman | Wonder Woman
+iron_man | Iron Man
+captain_america | Captain America
+sonic | Sonic the Hedgehog
+minecraft | a Minecraft screenshot ; minecraft blocks
+simpsons | The Simpsons cartoon
+godzilla | Godzilla
+gundam | a Gundam robot
+naruto | Naruto
+dragon_ball | Goku from Dragon Ball
+sailor_moon | Sailor Moon
+barbie | a Barbie doll
+playmobil | Playmobil figures
+switch | a Nintendo Switch console
+playstation | a PlayStation controller ; a PlayStation console
+xbox | an Xbox console controller
+apple_watch | an Apple Watch
+airpods | Apple AirPods
+ipad | an iPad tablet
+ipod | an iPod classic
+imac_g3 | an iMac G3 bondi blue
+walkman | a Sony Walkman cassette player
+converse | Converse Chuck Taylor sneakers
+jordan | Nike Air Jordan sneakers
+adidas | Adidas sneakers with three stripes
+dr_martens | Dr. Martens boots
+birkenstock | Birkenstock sandals
+moka | a Bialetti moka pot
+chemex | a Chemex coffee maker
+kitchenaid | a KitchenAid stand mixer
+tesla | a Tesla car
+mustang | a Ford Mustang car
+fiat500 | a vintage Fiat 500 car
+lamborghini | a Lamborghini car
+delorean | a DeLorean car
+bmw | a BMW car
+mercedes | a Mercedes-Benz car
+renault4 | a Renault 4 car
+harley | a Harley-Davidson motorcycle
+stratocaster | a Fender Stratocaster electric guitar
+les_paul | a Gibson Les Paul electric guitar
+synth | an analog synthesizer with knobs
+hasselblad | a Hasselblad medium format camera
+panton | a Panton chair
+barcelona_chair | a Barcelona chair by Mies van der Rohe
+wassily | the Wassily chair by Marcel Breuer
+tolix | a Tolix metal chair
+bouroullec_ghost | a transparent Louis Ghost chair
+rubiks | a Rubik's Cube
+mars | the planet Mars surface
+saturn | the planet Saturn with rings
+dna | a DNA double helix
+anatomy | an anatomical illustration of the human body
+tea_ceremony | a japanese tea ceremony
+sushi_plate | a plate of sushi
+latte_art | latte art on coffee

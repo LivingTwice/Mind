@@ -206,10 +206,12 @@ struct Hero {
         case .app: rect = fit(1 / 0.78, min(520, maxW), maxH)
         case .palette: rect = fit(1.45, min(780, maxW), maxH)
         case .place: rect = centred(min(900, maxW), min(maxH, 620))
-        case .site: rect = centred(min(960, maxW), min(maxH, 680))
+        case .site: rect = centred(min(1040, maxW), card.facts["shot"] == nil ? min(maxH, 680) : min(maxH, 820))
         case .image, .screenshot: rect = fit(max(0.2, card.aspect), maxW + 40, maxH + 20)
         case .video, .game: rect = fit(card.media.isEmpty ? 16 / 9 : card.aspect, min(1080, maxW), maxH)
-        case .product: rect = fit(250 / TileMetrics.height(card, 250, face: face), min(620, maxW), min(680, maxH))
+        case .product:
+            // Les autres vues de l'objet se rangent dessous : la grande leur laisse la place.
+            let more = card.gallery.count > 1; rect = fit(250 / TileMetrics.height(card, 250, face: face), min(620, maxW), min(680, more ? maxH - 56 : maxH)).offsetBy(dx: 0, dy: more ? -30 : 0)
         default: rect = fit(250 / TileMetrics.height(card, 250, face: face), min(620, maxW), maxH)
         }
     }
@@ -228,6 +230,8 @@ struct HeroArt: View {
             switch card.kind {
             case .video, .game: VideoHero(card: card, size: size)
             case .place: PlaceHero(card: card, size: size)
+            case .product: ProductHero(card: card, size: size)
+            case .site: SiteHero(card: card, size: size) { withAnimation(.glide) { model.live = true } }
             case .image, .screenshot: ZoomImage(card: card, size: size)
             case .palette: Artwork(card: card, size: size, pick: { hex in model.copy(hex); model.say("\(hex) copié.") })
             default:
@@ -249,9 +253,8 @@ struct HeroArt: View {
         // Un livre se referme pour montrer sa couverture, et se rouvre. Le lire appartient au bouton « Lire ».
         case .book, .manuscript: withAnimation(.spring(duration: 0.95, bounce: 0.14)) { shut.toggle() }
         case .album, .song: jukebox.toggle(card)
-        case .podcast, .playlist, .app, .product: if let u = URL(string: card.way), !card.way.isEmpty { NSWorkspace.shared.open(u) }
+        case .podcast, .playlist, .app: if let u = URL(string: card.way), !card.way.isEmpty { NSWorkspace.shared.open(u) }
         case .pdf: withAnimation(.glide) { model.reading = true }
-        case .site: withAnimation(.glide) { model.live = true }
         case .document: if !card.media.isEmpty { NSWorkspace.shared.open(model.store.file(card.media)) }
         default: break
         }

@@ -46,19 +46,22 @@ Quand la fenêtre n’est pas là, un mot en haut de l’écran confirme, et per
 
 Chaque contenu devient un objet : vinyle qui sort de sa pochette, livre relié qui s’ouvre, affiche, cassette, carte de lieu, nuancier, citation, recette, dépôt de code, étiquette de prix. Sans couverture, Mind en dessine une.
 
-Un lien devient ce qu’il montre, pas la page qui le montre : une page Amazon, Fnac ou Babelio donne le livre, IMDb, AlloCiné ou Netflix le film, Spotify, Tidal ou Discogs l’album, YouTube la vidéo, Pinterest ou Flickr l’image, le Guide Michelin l’adresse. Quand un site se ferme aux programmes, Mind retrouve l’œuvre par son adresse, et l’extension du navigateur transmet ce que tu as sous les yeux (titre, couverture, ISBN).
+Un lien devient ce qu’il montre, pas la page qui le montre : une page Amazon, Fnac ou Babelio donne le livre, IMDb, AlloCiné ou Netflix le film, Spotify, Tidal ou Discogs l’album, YouTube la vidéo, Pinterest ou Flickr l’image, le Guide Michelin l’adresse. Quand un site se ferme aux programmes, Mind retrouve l’œuvre par son adresse, et l’extension du navigateur transmet ce que tu as sous les yeux (titre, couverture, ISBN, prix).
+
+**Un objet en vente** devient une fiche : sa photo détourée de son fond blanc, son prix sur une étiquette, la marque, la matière, la couleur et s’il est en stock. L’ancien prix reste barré à côté du nouveau. **Envie** et **Acheté** disent où tu en es. Un logement montre son loyer, sa surface et ses pièces.
 
 **Un site entier.** Sur la fiche d’un site, « Garder le site entier » lit ses pages l’une après l’autre et les range en un seul texte, à lire hors ligne avec son sommaire. Mind reste dans la partie du site que tu as gardée, s’arrête à soixante pages et respecte ce que le site interdit aux programmes. Tu peux l’interrompre : ce qui est lu reste.
 
 ### Depuis le navigateur
 
-Réglages › Capture installe l’extension pour Chrome, Edge, Arc et Brave. Touche **Relier** une fois : ensuite, un clic suffit, sans question, et la page dit « Gardé dans Mind ».
+Réglages › Capture › **Installer** prépare l’extension pour Chrome, Edge, Arc et Brave, et te guide en trois gestes : activer le mode développeur, glisser le dossier, épingler l’icône. Ensuite, un clic suffit, sans question, et la page dit « Gardé dans Mind ».
 
 - **Une page** : l’icône, ou **⇧⌘S**. C’est gardé aussitôt, tu peux fermer l’onglet ; le texte de l’article suit, tel que tu le lis, même si le site demande d’être connecté.
-- **Une note, un tag** : survole « Gardé dans Mind » et écris. `#voyage` devient un tag, le reste une note. « Annuler » reprend la page.
-- **Un site entier** : clic droit sur la page.
-- **Un passage** : sélectionne-le, puis même geste. Il se surligne dans l’article si tu l’as déjà.
-- **Des images** : **⇧⌘E** ouvre la cueillette. Clique sur celles que tu veux, dans leur meilleure taille ; Échap termine. Le clic droit en garde une seule.
+- **Une image, un passage surligné, un lien** : clic droit › **Envoyer sur Mind**. L’image part dans la plus grande taille que la page connaît ; le passage se surligne aussi dans l’article si tu l’as déjà.
+- **Une note, un tag** : touche le **+** de « Gardé dans Mind » et écris. `#voyage` devient un tag, le reste une note. « Annuler » reprend ce qui vient d’être gardé.
+- **Déjà gardée ?** La page le dit, et la carte remonte en tête.
+- **Des images en série** : **⇧⌘E** ouvre la cueillette. Clique sur celles que tu veux ; Échap termine.
+- **Clic droit sur l’icône** : ouvrir Mind, garder le site entier, cueillir des images.
 
 Pour Safari, un signet fait le même travail, avec une confirmation à chaque fois.
 
@@ -72,7 +75,7 @@ L’icône tout en bas de la marge. Un nom, une phrase, une photo ou l’initial
 
 ## Lire
 
-**Un article** gardé se lit dans l’app, sans publicité ni bandeau : titres, liens, images, citations, listes et code sont conservés. Police, taille et papier se règlent, la voix peut lire, la page reprend où tu l’as laissée. Un trait de surligneur garde un passage. **À lire** rassemble ce qui attend ; à la fin, Mind propose l’article suivant. Quand un site ferme sa porte aux programmes, garde la page depuis le navigateur.
+**Un article** gardé se lit dans l’app, sans publicité ni bandeau, sous sa grande image : titres, liens, images, citations, listes et code sont conservés. Police, taille et papier se règlent, la voix peut lire, la page reprend où tu l’as laissée. Un trait de surligneur garde un passage. **À lire** rassemble ce qui attend ; à la fin, Mind propose l’article suivant. Quand un site ferme sa porte aux programmes, garde la page depuis le navigateur.
 
 **Un livre.** **Lire** ouvre les EPUB et les PDF dans l’app, une ou deux pages selon la place. Les flèches tournent les pages, **T** ouvre le sommaire, **⌘F** cherche dans le livre, une phrase sélectionnée se garde. Papier, sépia ou nuit, lecture à voix haute, reprise là où tu t’étais arrêté. Cliquer sur le livre lui-même le referme pour montrer sa couverture, ou le rouvre.
 
@@ -159,7 +162,9 @@ Tape, tout simplement. La grille montre les cartes dont le titre, l’auteur, le
 - **« la nuit des temps »** entre guillemets : ces mots, dans cet ordre.
 - **Une faute** est corrigée quand rien ne correspond, et Mind le dit : « Rien pour “rimbo”. Voici “rimbaud” ».
 - **Le texte dans une image** se cherche comme le reste. À l’ouverture, le mot s’éclaire là où il est écrit ; **⇧⌘T** permet de sélectionner ce texte, de le copier ou de le garder.
-- **Une couleur, un type, un tag, un moment** : `bleu`, `livres`, `#voyage`, `novembre`, `-livres` pour écarter. Quand un mot est aussi une couleur (« noir »), une pastille propose l’autre sens.
+- **Une couleur, un type, un tag** : `bleu`, `livres`, `#voyage`, `-livres` pour écarter. Quand un mot est aussi une couleur (« noir »), une pastille propose l’autre sens.
+- **Un moment** se dit comme tu le dirais : `hier`, `il y a deux semaines`, `mardi dernier`, `l’été dernier`, `mars 2024`, `avant 2023`, `entre mai et juin`, `les 3 derniers jours`. Il se mêle au reste : `recettes d’il y a un mois`. L’anglais marche aussi. Une étiquette couleur de ciel montre la période comprise ; un clic sur la date d’une fiche montre ce que tu as gardé ce jour-là.
+- **Pour être précis** : `objet:chaise` (ce que l’on voit), `texte:menu` (ce qui est écrit dans l’image), `format:pdf`, `site:lemonde.fr`, et `||` pour l’un ou l’autre (`plage || montagne`).
 
 ## Couvertures
 
@@ -179,7 +184,7 @@ Trois sources se complètent et se contrôlent : Wikiquote et ses références, 
 
 ## Retrouver
 
-Tape n’importe où dans la grille. Mind comprend les mots, le texte des images, les couleurs (`bleu`), les types (`livres`), les tags (`#voyage`), les moments (`novembre`, `cette semaine`) et les états (`à lire`). Un `-` devant exclut. Le résultat peut devenir un espace qui se remplit seul.
+Tape n’importe où dans la grille. Mind comprend les mots, le texte des images, les couleurs (`bleu`), les types (`livres`), les tags (`#voyage`), les moments (`hier`, `il y a deux semaines`, `novembre`) et les états (`à lire`). Un `-` devant exclut. Le résultat peut devenir un espace qui se remplit seul.
 
 Tous les raccourcis sont dans **Aide › Raccourcis et astuces**.
 

@@ -418,7 +418,7 @@ import VisionKit
         case "cloud": if arg == "on" || arg == "off" { m.cloud.on = arg == "on" } else { check(arg == "calme" ? m.cloud.state == .calm && !m.cloud.waiting : "\(m.cloud.state)" == arg, "iCloud : \(m.cloud.state), voisins \(m.cloud.peers.map(\.name))") }
         case "peers": check(m.cloud.peers.count == Int(arg), "\(m.cloud.peers.count) autre(s) Mac(s), \(arg) attendu(s)")
         case "note": var c = Card(.note, arg); c.text = "Texte de \(arg)"; c.phase = .ready; m.store.save(c)
-        case "has": let p = arg.components(separatedBy: " > "), c = card(p[0], m); check(c.map { "\($0.title)|\($0.memo)|\($0.tags.sorted().joined(separator: ","))|\($0.pinned != nil)|\($0.deleted != nil)".contains(p[1]) } == true, "\(p[0]) contient « \(p[1]) » : \(c.map { "\($0.title)|\($0.memo)|\($0.tags.sorted().joined(separator: ","))|\($0.pinned != nil)|\($0.deleted != nil)" } ?? "aucune")")
+        case "has": let p = arg.components(separatedBy: " > "), c = card(p[0], m); check(c.map { "\($0.title)|\($0.memo)|\($0.tags.sorted().joined(separator: ","))|\($0.pinned != nil)|\($0.deleted != nil)|\($0.facts["Prix"] ?? "")".contains(p[1]) } == true, "\(p[0]) contient « \(p[1]) » : \(c.map { "\($0.title)|\($0.memo)|\($0.tags.sorted().joined(separator: ","))|\($0.pinned != nil)|\($0.deleted != nil)|\($0.facts["Prix"] ?? "")" } ?? "aucune")")
         case "absent": check(card(arg, m) == nil, "\(arg) n’est plus là")
         case "memo": let p = arg.replacingOccurrences(of: "\\n", with: "\n").components(separatedBy: " > "); if let c = card(p[0], m) { m.store.update(c.id) { $0.memo = p[1] } }
         case "tag": let p = arg.components(separatedBy: " > "); if let c = card(p[0], m) { m.store.update(c.id) { if p[1].hasPrefix("-") { $0.tags.removeAll { $0 == p[1].dropFirst() } } else { $0.tags.append(p[1]) } } }
@@ -488,6 +488,9 @@ import VisionKit
             check(p[1] == "-" ? hit == nil : hit.map { h in h.excerpt.marks.contains { (h.excerpt.text as NSString).substring(with: NSRange($0)).folded.contains(p[1].folded) } } == true, "\(p[0]) : \(hit.map { "\($0.excerpt.count) passage(s), « \($0.excerpt.text) »" } ?? "non citée")")
         case "remark": check(arg == "-" ? m.remark == nil : m.remark?.folded.contains(arg.folded) == true, "remarque « \(m.remark ?? "aucune") »")
         case "kin?": check(arg == "-" ? m.kin.isEmpty : m.kin.contains { $0.name.folded.contains(arg.folded) }, "voisines : \(m.kin.map(\.name)), « \(m.kinship) »")
+        // when hier : la recherche a compris ce moment. token été 2024 : c'est la seule date de la demande.
+        case "when": check(arg == "-" ? m.when == nil : m.when?.label.folded == arg.folded, "moment compris : \(m.when?.label ?? "aucun"), voulu \(arg)")
+        case "token": let d = m.query.tokens.filter { $0.form == .date }.map(\.label); check(d.map(\.folded) == [arg.folded], "date de la demande : \(d), voulu \(arg)")
         case "sense": check(arg == "-" ? m.readings.isEmpty : m.readings.contains { $0.label.folded == arg.folded }, "autres sens : \(m.readings.map(\.label))")
         case "quest": let p = m.mentions.first { $0.card.name.folded.contains(arg.folded) }; check(p != nil, "passage de \(arg)"); if let p { m.open(p, from: nil) }
         case "found": check(m.folio?.words.isEmpty == false && m.folio?.drawer == .search, "lecture ouverte sur « \(m.folio?.words ?? "rien") », \(m.folio?.hits.count ?? 0) passages"); check((m.folio?.hits.count ?? 0) >= Int(arg) ?? 1, "passages listés")
@@ -563,12 +566,13 @@ import VisionKit
         case "lecture?": check(m.reading == (arg == "on"), m.reading ? "lecture ouverte" : "lecture fermée")
         case "aside": print("menu : \(m.aside.map { "\($0.about)" } ?? "fermé") ; sélection \(m.selection.count), épinglées \(m.store.pinned.count), lecture \(m.reading), ouverte \(m.opened.flatMap { m.store[$0]?.name } ?? "rien"), densité \(m.density)"); fflush(stdout)
         case "pli":
-            // pli fichier.json : le pli passe par l'exécutable lui-même, comme si un navigateur l'appelait.
+            // pli fichier.json [> déjà] : le pli passe par l'exécutable lui-même, comme si un navigateur l'appelait.
+            let old = arg.hasSuffix(" > déjà"), arg = arg.replacingOccurrences(of: " > déjà", with: "")
             if let d = try? Data(contentsOf: URL(fileURLWithPath: arg)), let exe = Bundle.main.executableURL {
                 let p = Process(), i = Pipe(), o = Pipe(); p.executableURL = exe; p.arguments = [Runner.guest]; p.standardInput = i; p.standardOutput = o; try? p.run()
                 var n = UInt32(d.count); let head = withUnsafeBytes(of: &n) { Data($0) }
                 let said = await Task.detached { () -> Data in try? i.fileHandleForWriting.write(contentsOf: head + d); try? i.fileHandleForWriting.close(); return o.fileHandleForReading.readDataToEndOfFile() }.value
-                check(String(decoding: said.dropFirst(4), as: UTF8.self) == "{\"ok\":true}", "le pli est accepté")
+                check(String(decoding: said.dropFirst(4), as: UTF8.self) == "{\"ok\":true,\"known\":\(old)}", old ? "le navigateur apprend que c’est déjà gardé" : "le pli est accepté")
             } else { check(false, "pli introuvable : \(arg)") }
         case "uri": if let u = URL(string: arg) { m.handle(u) { m.keeper.keep(text: $0) } }
         case "tagsof": if let c = card(arg, m) { print("tags de \(c.name) : à toi \(c.tags), Mind \(c.mindTags), voulu \(c.wanted), fait \(c.done), espaces \(m.store.spaces.filter { m.store.members(of: $0).contains(c.id) }.map(\.name))"); fflush(stdout) }

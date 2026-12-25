@@ -32,6 +32,7 @@ struct SidePanel: View {
                 VStack(alignment: .leading, spacing: 24) {
                     head
                     if card.kind == .book, card.media.isEmpty { FindBook(card: card).id(card.id) }
+                    if card.kind == .product { PriceLine(card: card) }
                     if let p = card.kind.progress { ProgressChoice(card: card, words: p) }
                     if !card.tldr.isEmpty { Gist(text: card.tldr) } else if model.store.thinking.contains(card.id) { Gist(text: "Je regarde ce que c’est…", busy: true) }
                     if [.album, .song].contains(card.kind) { Tracks(card: card) }
@@ -74,7 +75,8 @@ struct SidePanel: View {
                     ForEach(Kind.allCases.filter { $0 != .manuscript }, id: \.self) { k in Button { model.store.update(card.id) { $0.kind = k } } label: { Label(k.label, systemImage: k.symbol) } }
                 } label: { Text(card.kind == .manuscript ? card.facts["Forme"] ?? card.kind.label : card.kind.label) }.menuStyle(.button).buttonStyle(.word).menuIndicator(.hidden).fixedSize().help("Changer la nature de la carte")
                 Spacer()
-                Text(card.created.gentle)
+                Button(card.created.gentle) { if let t = Query.date(card.created.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())) { model.seek(t) } }.buttonStyle(.word)
+                    .help("Gardé le \(card.created.formatted(.dateTime.weekday(.wide).day().month(.wide).year().hour().minute().locale(Locale(identifier: "fr_FR")))). Un clic montre tout ce jour-là.")
             }
             .font(.label(12)).foregroundStyle(Color.soft)
             TextField(card.name, text: $title, axis: .vertical).textFieldStyle(.plain).font(.voice(25, .medium)).lineSpacing(1).foregroundStyle(Color.ink)
@@ -95,7 +97,7 @@ struct SidePanel: View {
                         if card.kind == .article { PillButton("Lire en grand", "arrow.up.left.and.arrow.down.right") { withAnimation(.glide) { model.reading = true } } }
                         if card.kind == .site, card.isReadable { PillButton("Lire", "text.justifyleft") { withAnimation(.glide) { model.reading = true } } }
                         if let u = URL(string: card.way), !card.way.isEmpty {
-                            PillButton(card.kind == .product ? "Voir le produit" : "Ouvrir", "arrow.up.right") { NSWorkspace.shared.open(u) }
+                            PillButton(card.kind == .product ? "Voir le \(Goods.gist(card.facts).isEmpty ? "produit" : "logement")" : "Ouvrir", "arrow.up.right") { NSWorkspace.shared.open(u) }
                             if [.site, .product, .post, .repo, .app].contains(card.kind) { PillButton("Aperçu", "macwindow") { withAnimation(.glide) { model.live = true } } }
                         }
                         if !card.kind.isWriting, !card.kind.isPicture, card.kind != .palette {
@@ -112,7 +114,7 @@ struct SidePanel: View {
     private var summary: String { [.book, .manuscript, .album, .film, .series, .podcast, .product, .place, .app, .video, .site, .game].contains(card.kind) ? card.text.stripped : "" }
 
     @ViewBuilder private var facts: some View {
-        let hide: Set = ["format", "wave", "embed", "preview", "apple", "shot", "lat", "lon", "Album", "slug", "imdb", "lien", "péage", "Forme"], order = ["Prix", "Marque", "Année", "Genre", "Diffusion", "Durée", "Pages", "Éditeur"]
+        let hide = Leaflet.unseen.union(card.kind == .product ? ["Prix", "Avant", "Stock", "Marque"] : []), order = ["Prix", "Marque", "Surface", "Pièces", "Chambres", "Salles de bains", "Couleur", "Matière", "Avis", "Année", "Genre", "Diffusion", "Durée", "Pages", "Éditeur"]
         let list = card.facts.filter { !hide.contains($0.key) && !$0.value.isEmpty }.sorted { ($0.key == "Fichier" ? 100 : order.firstIndex(of: $0.key) ?? 99, $0.key) < ($1.key == "Fichier" ? 100 : order.firstIndex(of: $1.key) ?? 99, $1.key) }
         if !list.isEmpty {
             VStack(spacing: 0) {

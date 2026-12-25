@@ -28,8 +28,8 @@ func vector(_ s: String) -> [Float] {
 func mean(_ l: [[Float]]) -> [Float] { var s = [Float](repeating: 0, count: l[0].count); for v in l { for i in s.indices { s[i] += v[i] } }; let n = sqrt(s.reduce(0) { $0 + $1 * $1 }); return s.map { $0 / n } }
 var asks: [String: [String]] = [:]
 for l in try! String(contentsOfFile: a[3], encoding: .utf8).split(separator: "\n") where !l.hasPrefix("#") { let p = l.components(separatedBy: " | "); if p.count == 2 { asks[p[0]] = p[1].components(separatedBy: " ; ") } }
-let lost = asks.keys.filter { !$0.hasPrefix("~") && Glossary.book[$0] == nil }; if !lost.isEmpty { print("sans entrée au dictionnaire :", lost.sorted()) }
-let names = Glossary.book.keys.sorted() + asks.keys.filter { $0.hasPrefix("~") }.sorted()
+let lost = asks.keys.filter { !$0.hasPrefix("~") && Glossary.book[$0] == nil && Glossary.traits[$0] == nil } + Glossary.traits.keys.filter { asks[$0] == nil }; if !lost.isEmpty { print("sans entrée au dictionnaire, ou sans façon d'être dits :", lost.sorted()) }
+let names = Glossary.book.keys.sorted() + Glossary.traits.keys.sorted() + asks.keys.filter { $0.hasPrefix("~") }.sorted()
 var raw = Data()
 for n in names {
     let plain = n.replacingOccurrences(of: "_other", with: "").replacingOccurrences(of: "_", with: " "), said = asks[n] ?? [plain + (Glossary.book[n]?.family == "chien" && n != "dog" ? " dog" : "")]

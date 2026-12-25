@@ -20,7 +20,7 @@ enum Ledger {
             let c = i.card; var d: [String: Any] = ["id": c.id, "nature": c.kind.label, "titre": c.name, "cree": iso(c.created), "modifie": iso(c.touched)]
             for (k, v) in ["auteur": c.author, "texte": c.kind == .manuscript ? i.body.book?.flat ?? "" : c.text, "resume": c.tldr, "notes": c.memo, "adresse": c.way] where !v.isEmpty { d[k] = v }
             if !c.allTags.isEmpty { d["tags"] = c.allTags }; if !c.colors.isEmpty { d["couleurs"] = c.colors }; if c.done { d["fait"] = true }
-            let f = c.facts.filter { !["format", "wave", "embed", "shot", "slug", "Forme"].contains($0.key) }; if !f.isEmpty { d["details"] = f }
+            let f = c.facts.filter { !["format", "wave", "embed", "shot", "slug", "Forme", "pose", "brut", "teinte", "icone"].contains($0.key) }; if !f.isEmpty { d["details"] = f }
             let l = c.lists.filter { !["nope", "previews", "full", "hint", "dressed", "drawn"].contains($0.key) && !$0.value.isEmpty }; if !l.isEmpty { d["listes"] = l }
             if ![.note, .manuscript].contains(c.kind), case let t = Leaflet.text(i.body), !t.isEmpty { d["contenu"] = t }; if !i.body.marks.isEmpty { d["surlignes"] = i.body.marks }
             return d

@@ -21,7 +21,7 @@ enum Kind: String, Codable, CaseIterable, Identifiable {
         case .article: "Article"
         case .site: "Site"
         case .recipe: "Recette"
-        case .product: "Objet"
+        case .product: "Produit"
         case .place: "Lieu"
         case .post: "Post"
         case .book: "Livre"
@@ -124,7 +124,7 @@ enum Kind: String, Codable, CaseIterable, Identifiable {
         let more: [String] = switch self {
         case .image: ["photo", "photos", "images"]
         case .screenshot: ["capture", "captures", "screenshots"]
-        case .product: ["produit", "produits", "wishlist", "shopping"]
+        case .product: ["objet", "objets", "achat", "achats", "wishlist", "shopping"]
         case .film: ["movie", "movies", "cinema"]
         case .site: ["website", "web", "lien", "liens"]
         case .place: ["adresse", "adresses"]

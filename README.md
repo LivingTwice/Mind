@@ -39,8 +39,9 @@ If you can afford mymind and want your memory on your phone too, go and support 
 ## What it does
 
 - **Keep anything, from anywhere.** Drop it, paste it, use the Share menu, the browser extension, or a shortcut in any app: `⌃⌥M` opens a small bar, `⌃⌥G` keeps what is selected, `⌃⌥S` keeps a piece of the screen.
-- **Never file.** Titles, tags and summaries are found on the Mac. Images are recognised, and the text inside them can be searched.
-- **Search as you think.** Words, colours (`bleu`), types (`livres`), tags (`#voyage`), moments (`novembre`). Typos are forgiven, and `-` excludes.
+- **Never file.** Titles, tags and summaries are found on the Mac. Images are recognised (subject, material, style, famous places and works), and the text inside them can be searched.
+- **Product cards.** Something you saw in a shop arrives cut out from its background, with its price on a tag, its brand and its material.
+- **Search as you think.** Words, colours (`bleu`), types (`livres`), tags (`#voyage`), moments (`hier`, `two weeks ago`, `été 2024`). Typos are forgiven, and `-` excludes.
 - **Read.** Saved articles without the clutter, EPUB and PDF books, highlights, reading aloud.
 - **Write.** Notes that format themselves, with links between cards. Any note can grow into a book, a thesis or a report, with chapters, sources in ten citation styles, real typeset pages and a cover.
 - **Same vibe.** From one image, a wall of everything that feels like it.
@@ -70,7 +71,7 @@ If you can afford mymind and want your memory on your phone too, go and support 
 
 ## Install
 
-1. Download **`Mind-2.0.dmg`** from the [latest release](https://github.com/LivingTwice/Mind/releases/latest), open it, and drag Mind into Applications.
+1. Download **`Mind-2.1.dmg`** from the [latest release](https://github.com/LivingTwice/Mind/releases/latest), open it, and drag Mind into Applications.
 2. Open Mind. macOS blocks it the first time, because the app isn't notarised: that requires a paid Apple developer account.
 3. Go to **System Settings › Privacy & Security**, scroll down, and click **Open Anyway**.
 

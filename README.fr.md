@@ -39,8 +39,9 @@ Si tu peux t'offrir mymind et que tu veux ta mémoire dans ta poche, va soutenir
 ## Ce qu'elle fait
 
 - **Garder n'importe quoi, de n'importe où.** Dépose, colle, passe par le menu Partager, par l'extension du navigateur ou par un raccourci dans n'importe quelle app : `⌃⌥M` ouvre une petite barre, `⌃⌥G` garde ce qui est sélectionné, `⌃⌥S` garde un morceau d'écran.
-- **Ne jamais ranger.** Titres, tags et résumés se trouvent sur le Mac. Les images sont reconnues, et le texte qu'elles contiennent se cherche.
-- **Chercher comme on pense.** Des mots, des couleurs (`bleu`), des types (`livres`), des tags (`#voyage`), des moments (`novembre`). Les fautes sont pardonnées, et `-` exclut.
+- **Ne jamais ranger.** Titres, tags et résumés se trouvent sur le Mac. Les images sont reconnues (sujet, matière, style, lieux et œuvres célèbres), et le texte qu'elles contiennent se cherche.
+- **Des fiches produit.** Un objet vu en ligne arrive détouré, son prix sur une étiquette, avec sa marque et sa matière.
+- **Chercher comme on pense.** Des mots, des couleurs (`bleu`), des types (`livres`), des tags (`#voyage`), des moments (`hier`, `il y a deux semaines`, `été 2024`). Les fautes sont pardonnées, et `-` exclut.
 - **Lire.** Les articles gardés, sans encombrement, les livres EPUB et PDF, le surlignage, la lecture à voix haute.
 - **Écrire.** Des notes qui se mettent en forme seules, liées entre elles. Toute note peut devenir un livre, une thèse ou un rapport : chapitres, sources dans dix styles de citation, vraies pages composées, couverture.
 - **Même vibe.** À partir d'une image, un mur de tout ce qui lui ressemble.
@@ -70,7 +71,7 @@ Si tu peux t'offrir mymind et que tu veux ta mémoire dans ta poche, va soutenir
 
 ## Installer
 
-1. Télécharge **`Mind-2.0.dmg`** depuis la [dernière version](https://github.com/LivingTwice/Mind/releases/latest), ouvre-le et glisse Mind dans Applications.
+1. Télécharge **`Mind-2.1.dmg`** depuis la [dernière version](https://github.com/LivingTwice/Mind/releases/latest), ouvre-le et glisse Mind dans Applications.
 2. Ouvre Mind. macOS la bloque la première fois, car elle n'est pas notariée : il faut pour cela un compte développeur Apple payant.
 3. Va dans **Réglages Système › Confidentialité et sécurité**, descends, et clique sur **Ouvrir quand même**.
 

@@ -104,8 +104,21 @@ struct Tagger {
         case .album, .song, .playlist: distinct(["musique"] + Genres.sound(genre))
         case .game: distinct(["jeu vidéo"] + genres)
         case .place: place(card)
+        case .product: goods(card)
         default: []
         }
+    }
+    /// Un objet se retrouve par ce qu'il est, qui le fait et de quoi il est fait. La photo le dit, la fiche le confirme.
+    private static func goods(_ card: Card) -> [String] {
+        let said = Set((card.name + " " + card.text).words.map(root))
+        if let city = card.facts["Ville"] ?? (card.facts["Surface"] == nil ? nil : "") { return ["logement", city.replacingOccurrences(of: "\\S*\\d\\S*", with: "", options: .regularExpression).clean].filter { !$0.isEmpty } }
+        // Des oranges posées sur un dessous-de-plat n'en font pas un fruit, et la table derrière une chaise n'est pas en vente.
+        let spoken = Glossary.spoken(card.name)
+        let seen = card.objects.filter { id in Glossary.entry(id).map { e in e.nature == .thing ? spoken.thing == nil : ![.food, .place, .folk, .moment, .form].contains(e.nature) || said.contains(root(e.word)) && Pigment.named(e.word.folded) == nil && Pigment.named(root(e.word)) == nil } ?? true }
+        let color = (card.facts["Couleur"] ?? "").words.lazy.compactMap { Pigment.named($0.folded)?.name.lowercased() }.first ?? "", brand = card.facts["Marque"] ?? ""
+        let stuff = (card.facts["Matière"] ?? "").components(separatedBy: CharacterSet(charactersIn: ",/%")).first.map { $0.filter { !$0.isNumber }.clean.lowercased() } ?? ""
+        let things = Glossary.shown((spoken.thing.map { [$0] } ?? []) + seen, limit: 3) + Glossary.manners(seen.filter { Glossary.traits[$0]?.axis == "o" })
+        return (things + [brand] + Glossary.famous(seen) + spoken.stuff.prefix(1) + [stuff.words.count < 3 ? stuff : "", color] + Glossary.manners(seen)).reduce(into: []) { r, w in if w.count > 1, w.count < 28, r.count < 7, !r.contains(where: { key($0) == key(w) }) { r.append(w) } }
     }
     /// Le rayon du libraire, quand il ne nomme pas un genre : « Romans et littérature », « Sciences sociales ».
     private static func shelf(_ g: String) -> [String] {
@@ -171,10 +184,17 @@ struct Tagger {
         if s.tale { return ("", await tale(s, vocabulary)) }
         let shelved = align(await Task.detached(priority: .utility) { Shelves.read(Tagger.work(s)) }.value, vocabulary)
         if [.album, .song, .playlist].contains(s.kind) { return ("", s.given) }
-        if !s.long {
+        if !s.long || s.kind == .product {
             // Un jeu, une app ou un produit se range d'abord par ce qu'il est.
             if !s.kind.isWriting, ![.post, .article, .pdf].contains(s.kind) {
-                guard let r = await Mindset.ask("Tu ranges des objets sous les mots qu’une personne taperait pour les retrouver. Tu réponds toujours en français, avec des noms justes. Tu n’inventes rien.", "Nature : \(s.kind.label)\nTitre : \(s.title)\nDe : \(s.author)\nGenre : \(s.genre)\n\(s.sample.prefix(1200))", Thing.self) else { return nil }
+                guard let r = await Mindset.ask("Tu ranges des objets sous les mots qu’une personne taperait pour les retrouver. Tu réponds toujours en français, avec des noms justes. Tu n’inventes rien.", "Nature : \(s.kind.label)\nTitre : \(s.title)\nDe : \(s.author)\nGenre : \(s.genre)\n\(s.sample.prefix(1200))", Thing.self) else { return s.kind == .product && !s.given.isEmpty ? ("", s.given) : nil }
+                // La photo et la fiche d'un objet disent déjà l'essentiel : le modèle n'y ajoute que son nom, sans imaginer d'univers.
+                if s.kind == .product {
+                    // Une boutique anglaise souffle « trivet » : un nom que le dictionnaire français ignore ne range rien ici.
+                    func french(_ l: [String]) async -> [String] { await MainActor.run { l.filter { w in w.components(separatedBy: " ").allSatisfy { Mindset.french($0) } } } }
+                    let own = await french(await settle([], loose: [r.nature], s, w, vocabulary, limit: 1)), more = s.given.isEmpty ? await french(await settle([], loose: r.themes, s, w, vocabulary, limit: 2)) : []
+                    return ("", union(s.given, own, more, limit: 8))
+                }
                 let more = await settle([], loose: genres(s.genre) + [r.nature] + r.themes, s, w, vocabulary, limit: 4)
                 return ("", union(s.given, shelved.prefix(2).map { $0 }, more, limit: 5))
             }
@@ -246,7 +266,7 @@ struct Tagger {
                 if sound { said.append(t) }
             }
         }
-        return union(align(shelved, vocabulary), said, align(seen, vocabulary), limit: 6)
+        return union(Glossary.famous(labels), align(shelved, vocabulary), said, align(seen, vocabulary), limit: 9)
     }
     /// Une histoire se range par ses genres, déjà connus, puis par ses thèmes : ceux que le résumé dit en toutes lettres d'abord.
     private static func tale(_ s: Source, _ vocabulary: [(tag: String, count: Int)]) async -> [String] {

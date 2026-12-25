@@ -2,7 +2,7 @@ import AppKit
 
 /// Hauteurs calculées d'avance : la grille connaît chaque cadre sans rien dessiner, ce qui permet de n'afficher que le visible.
 enum TileMetrics {
-    static let pad: CGFloat = 18, noteCap: CGFloat = 400, headline: CGFloat = 19, masthead: CGFloat = 62, captionHeight: CGFloat = 28
+    static let pad: CGFloat = 18, noteCap: CGFloat = 400, headline: CGFloat = 19, lead: CGFloat = 13.5, masthead: CGFloat = 62, captionHeight: CGFloat = 28
     static func articleArt(_ w: CGFloat) -> CGFloat { w * 0.56 }
 
     nonisolated(unsafe) private static var cache: [Int: CGFloat] = [:]
@@ -18,7 +18,7 @@ enum TileMetrics {
         case .playlist: return w * 0.64
         case .palette: return w * 0.72
         case .site: return w * 0.76 + 10
-        case .product: return w / (c.cover.isEmpty || !c.cutout.isEmpty ? 1 : min(1.4, max(0.72, c.aspect)))
+        case .product: return c.cover.isEmpty || !c.cutout.isEmpty ? w * 1.06 : w / min(1.4, max(0.72, c.aspect))
         case .recipe: return w * 1.16
         case .place: return w * 0.8
         case .repo: return max(186, w * 0.82)
@@ -43,7 +43,8 @@ enum TileMetrics {
             return 40 + 30 + text(c.text, NoteFace.serif.ns(QuoteArt.fontSize(c.text)), w - 40, 3.5) + 6
         case .article:
             let title = min(text(c.name, NoteFace.serif.ns(headline, .semibold), w - pad * 2, 1.5), 5 * 25)
-            return (c.cover.isEmpty ? masthead + 12 : articleArt(w) + 15) + title + 9 + 15 + 18
+            let intro = c.cover.isEmpty && !c.lead.isEmpty ? min(text(c.lead, NoteFace.serif.ns(lead), w - pad * 2, 2.5), 5 * 19) + 9 : 0
+            return (c.cover.isEmpty ? masthead + 12 : articleArt(w) + 15) + title + intro + 9 + 15 + 18
         case .post:
             let body = min(text(c.text.isEmpty ? c.name : c.text, .systemFont(ofSize: 14.5), w - pad * 2, 3), 14 * 21.5)
             return pad * 2 + 46 + body + (c.cover.isEmpty ? 2 : articleArt(w) + 14)

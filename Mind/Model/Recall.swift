@@ -33,6 +33,12 @@ final class Recall: @unchecked Sendable {
         for w in e.seen?.words ?? [] where w >= 0 && !e.fields.contains(where: { $0.words.contains(w) }) { holders[Int(w)].remove(id) }
         e.seen = text.isEmpty || text.count > 4000 ? nil : Field(place: .seen, weight: 22, words: row([Self.split(text)], id)); entries[id] = e
     }
+    /// Ces mots sont-ils écrits sur l'image, dans la note ou dans la description ?
+    func reads(_ id: String, _ text: String) -> Bool {
+        guard let e = entries[id] else { return false }
+        let have = Set(([e.seen].compactMap { $0 } + e.fields.filter { [.own, .told].contains($0.place) }).flatMap(\.words).filter { $0 >= 0 }.map { bares[Int($0)] })
+        return Self.split(text).allSatisfy { have.contains($0.folded) }
+    }
     private func file(_ id: String, _ parts: [(Place, Double, [[String]])]) {
         if let old = entries[id] { for f in old.fields { for w in f.words where w >= 0 { holders[Int(w)].remove(id) } } }
         entries[id] = Entry(fields: parts.map { Field(place: $0.0, weight: $0.1, words: row($0.2, id)) }, seen: entries[id]?.seen)
@@ -55,7 +61,7 @@ final class Recall: @unchecked Sendable {
     private static func plain(_ s: String) -> String { s.precomposedStringWithCanonicalMapping.lowercased().replacingOccurrences(of: "œ", with: "oe").replacingOccurrences(of: "æ", with: "ae") }
 
     /// Les détails qui sont des mesures ou des rouages, pas des mots que l'on cherche.
-    private static let dull: Set = ["Pages", "Page", "Durée", "Prix", "Temps", "Titres", "Lecture", "Étoiles", "Forks", "Épisodes", "Fichier"]
+    private static let dull: Set = ["Pages", "Page", "Durée", "Prix", "Avant", "Avis", "Surface", "Pièces", "Chambres", "Salles de bains", "Temps", "Titres", "Lecture", "Étoiles", "Forks", "Épisodes", "Fichier"]
     private static func fields(_ c: Card) -> [(Place, Double, [[String]])] {
         var out: [(Place, Double, [[String]])] = []
         func add(_ p: Place, _ w: Double, _ s: [String]) { let g = s.map(split).filter { !$0.isEmpty }; if !g.isEmpty { out.append((p, w, g)) } }
@@ -65,7 +71,7 @@ final class Recall: @unchecked Sendable {
         let mine = c.kind.isWriting || c.kind == .post
         add(.own, 46, [c.memo] + (mine ? [c.text.stripped] : []))
         add(.site, 40, [c.domain, c.origin].map { $0.split(separator: ".").dropLast().joined(separator: " ") })
-        add(.seen, 30, c.objects)
+        add(.seen, 30, Glossary.said(c.objects))
         add(.told, 12, telling(c))
         return out
     }

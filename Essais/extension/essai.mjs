@@ -50,5 +50,15 @@ try {
   await click(await mid('#un')); await nap(500); check(letters().length === n, 'la même image ne part pas deux fois');
   await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, b.sessionId); await nap(200);
   await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 }, b.sessionId); check((await js(b.sessionId, '[...document.documentElement.children].filter(e => e.id !== "mind-mot").pop().tagName')) === 'BODY', 'Échap referme la cueillette');
+  // 4. Le clic droit : une seule entrée, qui vise d'abord l'image, puis le passage, puis le lien. Le menu lui-même est au système : on appelle ce qu'il appelle.
+  const evoke = async (page, info) => (await cdp('Runtime.evaluate', { expression: `chrome.tabs.query({}).then(t=>aim(${JSON.stringify(info)},t.find(x=>x.url?.includes('${page}')))).then(String,e=>'raté '+e)`, awaitPromise: true, returnByValue: true }, w)).result.value;
+  let k = letters().length; await evoke('images.html', { mediaType: 'image', srcUrl: at + '/petit.jpg', linkUrl: at + '/article.html', frameId: 0 }); check(await arrive(k + 1), 'clic droit sur une image, même dans un lien'); check(letters()[k]?.kind === 'image' && (letters()[k].data || '').length > 5000 && !!letters()[k].mark, `l’image part avec ses octets : ${letters()[k]?.src}`);
+  await cdp('Target.activateTarget', { targetId: a.targetId }); await js(a.sessionId, '(()=>{const p=document.querySelectorAll("p"),r=document.createRange();r.setStart(p[1],0);r.setEnd(p[2],1);getSelection().removeAllRanges();getSelection().addRange(r)})()');
+  const line = await js(a.sessionId, 'String(getSelection()).replace(/\\s+/g," ")'); await evoke('article.html', { selectionText: line, frameId: 0 }); check(await arrive(k + 2), 'clic droit sur un passage surligné'); check(letters()[k + 1]?.kind === 'text' && letters()[k + 1].text.includes('\n'), 'le passage garde ses paragraphes');
+  await evoke('article.html', { linkUrl: at + '/longue.html', frameId: 0 }); check(await arrive(k + 3), 'clic droit sur un lien'); check(letters()[k + 2]?.kind === 'link' && letters()[k + 2].url.endsWith('/longue.html'), 'le lien part seul');
+  await js(a.sessionId, 'getSelection().removeAllRanges()'); await evoke('article.html', { frameId: 0 }); check(await arrive(k + 5), 'clic droit dans la page'); check(letters()[k + 3]?.kind === 'page' && letters()[k + 4]?.kind === 'suite', 'la page part, son texte la suit');
+  // 5. Un objet en vente : son prix part avec la page, et la fiche entière la suit.
+  const o = await open(at + '/objet.html'); k = letters().length; await press(o.targetId); check(await arrive(k + 2), 'un objet en vente se garde'); const g = letters()[k] || {}, h = letters()[k + 1]?.page || {};
+  check(g.sells === 'oui' && g.price === '48.00 EUR' && g.brand === 'Atelier Brume', `le prix part avec la page : ${g.price}, ${g.brand}`); check(!!h.goods?.price && h.goods.sells === true, `la fiche la suit : ${h.goods?.price}`);
 } catch (e) { check(false, String(e.message || e)) }
 chrome.kill(); web.close(); console.log('échecs', bad); setTimeout(() => process.exit(bad), 300);

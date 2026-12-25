@@ -142,6 +142,10 @@ struct QuoteArt: View {
     }
 }
 
+extension Card {
+    /// Le chapeau d'un article : ce qu'en dit la page, si ce n'est pas son titre redit.
+    var lead: String { let t = text.stripped; return t.count > 40 && !t.folded.hasPrefix(name.folded) ? t.clipped(320) : "" }
+}
 struct ArticleArt: View {
     let card: Card, size: CGSize
     var body: some View {
@@ -159,7 +163,10 @@ struct ArticleArt: View {
                 }
                 VStack(alignment: .leading, spacing: 9) {
                     Text(card.name).font(.voice(TileMetrics.headline, .semibold)).lineSpacing(1.5).foregroundStyle(Color.ink).lineLimit(5)
+                    // Rien à voir ? Les premiers mots donnent envie de lire.
+                    if art == 0, !card.lead.isEmpty { Text(card.lead).font(.voice(TileMetrics.lead)).lineSpacing(2.5).foregroundStyle(Color.ink.opacity(0.72)).lineLimit(5) }
                     HStack(spacing: 6) {
+                        if art > 0 { Badge(card: card, side: 14) }
                         Text(art > 0 ? (card.facts["Source"] ?? card.domain) : (card.author.isEmpty ? card.domain : card.author)).lineLimit(1)
                         if let t = card.facts["Lecture"] { Text("·"); Text(t).fixedSize() }
                         if card.done { Image(systemName: "checkmark").foregroundStyle(Color.flame) } else if card.wanted { Image(systemName: "bookmark.fill").font(.system(size: 9)).foregroundStyle(Color.flame) }

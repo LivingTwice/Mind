@@ -2,9 +2,20 @@
   const abs = u => { try { return u ? new URL(u, location.href).href : '' } catch { return '' } };
   const clean = s => (s || '').replace(/\s+/g, ' ').trim();
   const meta = (...names) => { for (const n of names) { const e = document.querySelector(`meta[property="${n}"],meta[name="${n}"],meta[itemprop="${n}"]`); if (e && e.content) return clean(e.content) } return '' };
-  const flat = j => Array.isArray(j) ? j.flatMap(flat) : j && j['@graph'] ? [j, ...flat(j['@graph'])] : j && typeof j === 'object' ? [j] : [];
-  const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(s => { try { return flat(JSON.parse(s.textContent)) } catch { return [] } })
-    .map(o => { const c = { ...o }; delete c['@graph']; delete c.review; delete c.comment; return c }).slice(0, 14);
+  const flat = j => Array.isArray(j) ? j.flatMap(flat) : j && typeof j === 'object' ? [j, ...flat(j['@graph'] || []), ...(j.mainEntity && typeof j.mainEntity === 'object' && !Array.isArray(j.mainEntity) ? flat(j.mainEntity) : [])] : [];
+  const parse = t => { try { return JSON.parse(t) } catch { try { return JSON.parse(t.replace(/[\u0000-\u001f]+/g, ' ')) } catch { return [] } } };
+  // Ce qui décrit la page passe devant ce qui décrit le site : la liste est coupée ensuite.
+  const main = o => /Product|Recipe|Article|Posting|Book|Movie|Series|Album|Recording|Game|Listing|Apartment|House|Residence|Video|Restaurant|Hotel|Museum/.test(String(o['@type'])) ? 0 : 1;
+  const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(s => flat(parse(s.textContent)))
+    .map(o => { const c = { ...o }; delete c['@graph']; delete c.review; delete c.comment; return c }).sort((a, b) => main(a) - main(b)).slice(0, 14);
+  // Les boutiques plus anciennes écrivent les mêmes données dans leurs balises.
+  if (!ld.some(o => /Product/.test(String(o['@type'])))) {
+    const said = (e, n) => { const x = e.querySelector(`[itemprop~="${n}"]`); return x ? clean(x.getAttribute('content') || x.getAttribute('datetime') || (x.tagName === 'IMG' && (x.currentSrc || x.src)) || (x.tagName === 'LINK' && x.href) || x.textContent) : '' };
+    const e = [...document.querySelectorAll('[itemtype*="schema.org/Product"]')].find(e => said(e, 'price') || said(e, 'lowPrice'));
+    if (e) ld.unshift({ '@type': 'Product', name: said(e, 'name'), brand: said(e, 'brand'), description: said(e, 'description').slice(0, 1200), color: said(e, 'color'), material: said(e, 'material'), gtin13: said(e, 'gtin13'),
+      image: [...new Set([...e.querySelectorAll('[itemprop~="image"]')].map(i => abs(i.content || i.currentSrc || i.src || i.href)).filter(Boolean))].slice(0, 8),
+      offers: { price: said(e, 'price') || said(e, 'lowPrice'), priceCurrency: said(e, 'priceCurrency'), availability: said(e, 'availability') } });
+  }
 
   const bad = /comment|share|social|related|promo|newsletter|sidebar|cookie|consent|breadcrumb|advert|banner|subscribe|toolbar|menu|pagination|author-bio|recirc|outbrain|taboola|hatnote|homonymie|bandeau|navbox/i;
   // Un bandeau de consentement, une fenêtre posée par-dessus : jamais l'article, si long que soit leur texte.
@@ -70,11 +81,15 @@
     const text = r.text.slice(0, 8000), spans = r.spans.filter(s => s.at + s.n <= text.length && !(form === 'heading' && s.s === 'b'));
     blocks.push({ form, text, file: '', l: linked / r.text.length, ...(spans.length ? { spans } : {}), ...(level ? { level } : {}) });
   };
-  const picture = (e, words) => {
-    const i = e.tagName === 'IMG' ? e : e.querySelector('img'); if (!i) return;
+  // La plus grande version que la page connaît d'une image, sans dépasser ce qui se voit.
+  const finest = i => {
     const set = (i.srcset || i.dataset.srcset || (i.closest('picture') && i.closest('picture').querySelector('source[srcset]') || {}).srcset || '').split(/,\s+/).map(s => s.trim().split(/\s+/)).filter(a => a[0] && !a[0].startsWith('data:')).sort((a, b) => parseFloat(b[1] || 0) - parseFloat(a[1] || 0));
     const large = set.find(a => parseFloat(a[1]) <= 1800) || set[0];
-    const src = abs((large && large[0]) || i.dataset.src || i.dataset.original || i.currentSrc || i.src);
+    return abs((large && large[0]) || i.dataset.src || i.dataset.original || i.currentSrc || i.src);
+  };
+  const picture = (e, words) => {
+    const i = e.tagName === 'IMG' ? e : e.querySelector('img'); if (!i) return;
+    const src = finest(i);
     if (!src || src.startsWith('data:') || seen.has(src) || (i.naturalWidth > 1 && i.naturalWidth < 240) || (window.__mindDry ? parseInt(i.getAttribute('width')) < 160 : i.width && i.width < 160 && i.naturalWidth < 400)) return;
     seen.add(src);
     const c = (e.closest('figure') || e).querySelector && (e.closest('figure') || e).querySelector('figcaption'), r = c ? rich(c) : { text: clean(words || i.alt), spans: [] };
@@ -175,6 +190,34 @@
   const biggest = [...document.images].filter(i => i.naturalWidth > 380 && i.naturalHeight > 260 && i.getBoundingClientRect().top < 1600).sort((a, b) => b.naturalWidth * b.naturalHeight - a.naturalWidth * a.naturalHeight)[0];
   const text = blocks.filter(b => b.form !== 'image').reduce((s, b) => s + b.text.length, 0);
 
+  // Ce qu'un magasin montre sans toujours le publier : un bouton d'achat, un prix à côté du nom, d'autres vues de l'objet.
+  const goods = (() => {
+    try {
+      const buy = /^(ajouter|acheter|commander|précommander)$|^(ajouter (cet article )?(au|à (mon|votre)) (panier|sac|cabas)|acheter (maintenant|cet article)|add to (cart|bag|basket|trolley)|buy( it)? now|pre-?order( now)?$|in den (warenkorb|einkaufswagen)|añadir (al carrito|a la cesta)|aggiungi al carrello)/i;
+      const sells = [...document.querySelectorAll('button,input[type="submit"],[role="button"],a[class*="cart" i],a[class*="panier" i],a[class*="buy" i]')].slice(0, 700).some(b => buy.test(clean(b.innerText || b.value || b.getAttribute('aria-label'))));
+      const cost = '(?:[€$£¥]|CHF|EUR|USD|GBP)\\s?\\d[\\d\\s.,\'’]*|\\d[\\d\\s.,\'’]*(?:€(?:\\s?\\d{2}(?!\\d))?|\\$|£|¥|CHF|EUR|USD|GBP|kr(?![a-z])|zł)';
+      const h = document.querySelector('h1'), base = h ? h.getBoundingClientRect().bottom : 300;
+      const seen = [...document.querySelectorAll('[class*="price" i],[class*="prix" i],[id*="price" i],[id*="prix" i],[data-testid*="price" i],[data-test*="price" i],[data-price]')].slice(0, 500).map(e => {
+        const t = clean(e.innerText || ''), all = t.length < 60 ? t.match(new RegExp(cost, 'g')) || [] : []; if (all.length !== 1) return null;
+        const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (r.width < 6 || r.height < 6 || s.visibility === 'hidden') return null;
+        const old = !!e.closest('s,del,strike,[class*="old" i],[class*="strike" i],[class*="crossed" i],[class*="barre" i],[class*="compare" i],[class*="original" i],[class*="price-was" i],[class*="was-price" i]') || /line-through/.test(s.textDecorationLine) || !!e.querySelector('s,del,strike');
+        return { t: clean(all[0]), old, size: parseFloat(s.fontSize) || 12, gap: Math.abs(r.top - base) };
+      }).filter(x => x && x.gap < 900);
+      const amazon = /(^|\.)amazon\./.test(location.hostname), one = q => clean((document.querySelector(q) || {}).textContent);
+      const best = seen.filter(x => !x.old).sort((a, b) => (b.size - b.gap / 50) - (a.size - a.gap / 50))[0], was = seen.filter(x => x.old).sort((a, b) => a.gap - b.gap)[0];
+      const price = amazon ? one('#corePrice_feature_div .a-offscreen,#corePriceDisplay_desktop_feature_div .a-offscreen,.a-price .a-offscreen') || (best || {}).t : (best || {}).t;
+      // Les autres vues se rangent autour de la plus grande.
+      const hall = biggest && biggest.closest('[class*="gallery" i],[class*="carousel" i],[class*="slider" i],[class*="swiper" i],[class*="media" i],[id*="gallery" i],[class*="images" i],[class*="thumb" i]');
+      let views = amazon ? [...document.querySelectorAll('script')].flatMap(s => [...(s.textContent.match(/"hiRes":"(https:[^"]+)"/g) || [])].map(m => m.slice(9, -1))) : [...(hall ? hall.querySelectorAll('img') : [])].filter(i => i.naturalWidth >= 300 || i.srcset || i.dataset.src).map(finest);
+      views = [...new Set(views.filter(u => /^https?:/.test(u) && !/\.svg(\?|$)/.test(u)))].slice(0, 8);
+      // Vingt lignes qui ne sont qu'un prix : c'est un rayon, pas un objet.
+      const only = new RegExp('^\\W{0,3}(from |dès |à partir de )?' + '(' + cost + ')' + '\\W{0,3}$', 'i'), shelf = (document.body.innerText || '').split('\n').filter(l => l.length < 40 && only.test(clean(l))).length;
+      if (!price && !sells && shelf < 10) return undefined;
+      return { sells, shelf, price: price || '', was: (amazon ? one('.basisPrice .a-offscreen') : (was || {}).t) || '', brand: amazon ? one('#bylineInfo').replace(/^(marque|brand)\s*:\s*|^(visit the|visitez la boutique|visiter la boutique|accéder à la boutique)\s*/i, '').replace(/\s+store$/i, '') : '', stock: amazon ? one('#availability span') : '',
+        score: amazon ? one('#acrPopover .a-icon-alt') : '', votes: amazon ? one('#acrCustomerReviewText') : '', images: views, intro: price ? clean((document.querySelector('main,[role=main]') || document.body).innerText).slice(0, 2600) : '' };
+    } catch { return undefined }
+  })();
+
   // Prépare la capture : sans bandeaux de consentement ni voiles.
   // Une page que quelqu'un regarde reste telle qu'elle est.
   if (!window.__mindPeek) for (const e of document.querySelectorAll('body *')) {
@@ -186,7 +229,7 @@
     title: meta('og:title', 'twitter:title') || h1 || clean(document.title), heading: h1, page: clean(document.title),
     description: meta('og:description', 'description', 'twitter:description'), image: abs(meta('og:image', 'og:image:url', 'twitter:image', 'twitter:image:src')) || (biggest ? biggest.currentSrc || biggest.src : ''),
     site: meta('og:site_name', 'application-name'), author: meta('author', 'article:author', 'book:author', 'music:musician_description', 'twitter:creator'), type: meta('og:type'), published: meta('article:published_time', 'date'),
-    price: meta('product:price:amount', 'og:price:amount', 'price'), currency: meta('product:price:currency', 'og:price:currency', 'priceCurrency'), brand: meta('product:brand', 'og:brand'),
+    price: meta('product:price:amount', 'og:price:amount', 'price'), currency: meta('product:price:currency', 'og:price:currency', 'priceCurrency'), brand: meta('product:brand', 'og:brand'), goods,
     isbn, icon: abs(icon && icon.href), url: location.href, height: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight), text, prose, tied: whole ? tied / whole : 0, locked, gate, ld, blocks,
     links: window.__mindPeek ? undefined : [...new Set([...document.links].map(a => a.href.split('#')[0]))].slice(0, 700)
   });

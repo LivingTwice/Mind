@@ -108,6 +108,11 @@ enum Eye {
         if !paper, share < 0.05, let l = light(image), l != "chiaroscuro" || out.isEmpty || out.contains(where: { Glossary.entry($0)?.nature == .folk }) { out.append(l) }
         return out
     }
+    /// L'objet d'une fiche. Le regard ordinaire se tait dès qu'il hésite entre une basket et une chaussure de ville ; ici, l'une ou l'autre range déjà.
+    static func object(_ url: URL, _ seen: [String]) -> [String] {
+        guard !seen.contains(where: { Glossary.entry($0)?.nature == .thing || Glossary.traits[$0]?.axis == "o" }), let image = thumbnail(url, 900), let id = Glossary.object(Lens.near(image)) else { return seen }
+        return [id] + seen
+    }
     private static func glimpse(_ o: VNClassificationObservation) -> Glossary.Glimpse {
         Glossary.Glimpse(id: o.identifier, trust: o.confidence, sure: o.hasMinimumRecall(0.01, forPrecision: 0.9) ? 9 : o.hasMinimumRecall(0.01, forPrecision: 0.8) ? 8 : o.hasMinimumRecall(0.01, forPrecision: 0.6) ? 6 : 0)
     }
@@ -125,6 +130,22 @@ enum Eye {
         if dark > 0.3, bright > 0.025, bright < 0.45, spread > 0.5 { return "chiaroscuro" }
         if at(l, 0.12) > 0.68, at(c1, 0.5) > 0.025, at(c1, 0.95) < 0.13, spread < 0.32 { return "pastel" }
         return nil
+    }
+
+    /// La teinte du haut d'une page : la barre de sa fenêtre la prolonge. Rien si le haut est une image.
+    static func brow(_ image: CGImage) -> String? {
+        guard let top = image.cropping(to: CGRect(x: 0, y: 0, width: image.width, height: max(2, image.width / 90))), let px = pixels(top, 64, 2) else { return nil }
+        var labs: [Lab] = []
+        for i in 0..<128 { labs.append(Lab(r: Double(px[i * 4]) / 255, g: Double(px[i * 4 + 1]) / 255, b: Double(px[i * 4 + 2]) / 255)) }
+        labs.sort { $0.l < $1.l }; let mid = labs[64]
+        return labs.filter { $0.distance(mid) < 0.05 }.count > 96 ? mid.hex : nil
+    }
+    /// Une page qui n'a presque rien montré : un écran d'une seule couleur, à quelques mots près.
+    static func empty(_ image: CGImage) -> Bool {
+        guard let top = image.cropping(to: CGRect(x: 0, y: 0, width: image.width, height: min(image.height, image.width * 7 / 10))), let px = grid(top, 64) else { return false }
+        var count: [Int: Int] = [:]
+        for i in 0..<4096 { let r = Int(px[i * 4]) / 12, g = Int(px[i * 4 + 1]) / 12, b = Int(px[i * 4 + 2]) / 12; count[r * 10_000 + g * 100 + b, default: 0] += 1 }
+        return (count.values.max() ?? 0) > 3850
     }
 
     /// Teintes dominantes par k-moyennes en OKLab, avec une prime aux couleurs vives.
@@ -175,6 +196,74 @@ enum Eye {
         let ci = CIImage(cvPixelBuffer: buffer)
         guard let cg = CIContext().createCGImage(ci, from: ci.extent), cg.width > 60, cg.height > 60 else { return nil }
         return NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])
+    }
+}
+
+// MARK: Objets
+
+extension Eye {
+    /// Une photo de boutique : l'objet seul sur un fond clair et uni. `png` : l'objet sans son fond.
+    struct Pose { var plain = false, png: Data?, aspect = 1.0, colors: [String] = [] }
+    static func pose(_ url: URL) -> Pose {
+        var out = Pose(); let n = 96
+        guard let image = thumbnail(url, 1600), image.width > 80, image.height > 80, let px = grid(image, n) else { return out }
+        // Une image déjà transparente est déjà détourée : il reste à ôter le vide autour.
+        if [CGImageAlphaInfo.first, .last, .premultipliedFirst, .premultipliedLast].contains(image.alphaInfo) {
+            let solid = (0..<n * n).filter { px[$0 * 4 + 3] > 40 }
+            if solid.count < n * n * 92 / 100, solid.count > n * n / 50, let part = crop(image, solid, n) { out.plain = true; out.aspect = Double(part.width) / Double(part.height); out.colors = palette(part); out.png = png(part); return out }
+        }
+        let labs = (0..<n * n).map { i in Lab(r: Double(px[i * 4]) / 255, g: Double(px[i * 4 + 1]) / 255, b: Double(px[i * 4 + 2]) / 255) }
+        let rim = (0..<n * n).filter { let x = $0 % n, y = $0 / n; return min(x, y, n - 1 - x, n - 1 - y) < 3 }
+        func middle(_ k: KeyPath<Lab, Double>) -> Double { let v = rim.map { labs[$0][keyPath: k] }.sorted(); return v[v.count / 2] }
+        let back = Lab(l: middle(\.l), a: middle(\.a), b: middle(\.b))
+        guard back.l > 0.86, back.chroma < 0.03, Double(rim.filter { labs[$0].distance(back) < 0.035 }.count) > Double(rim.count) * 0.74 else { return out }
+        guard (0..<n * n).filter({ labs[$0].distance(back) > 0.05 }).count > n * n / 90 else { return out }
+        guard let whole = lift(image, white: back, labs, n), let q = grid(whole, n), let part = crop(whole, (0..<n * n).filter { q[$0 * 4 + 3] > 34 }, n) else { return out }
+        out.plain = true; out.aspect = Double(part.width) / Double(part.height); out.colors = palette(part); out.png = png(part)
+        return out
+    }
+    /// Retire le blanc d'une photo de studio, point par point : ce qui en contient peu reste plein, une ombre ou un bord devient transparent d'autant. Le contour trouvé par Vision ne sert qu'à garder plein l'intérieur de l'objet, là où il est clair lui aussi.
+    private static func lift(_ image: CGImage, white back: Lab, _ labs: [Lab], _ n: Int) -> CGImage? {
+        let w = image.width, h = image.height; guard var px = pixels(image, w, h) else { return nil }
+        var held: [UInt8]?
+        let ask = VNGenerateForegroundInstanceMaskRequest(), handler = VNImageRequestHandler(cgImage: image); try? handler.perform([ask])
+        if let found = ask.results?.first, !found.allInstances.isEmpty, let mask = try? found.generateScaledMaskForImage(forInstances: found.allInstances, from: handler) {
+            let veil = CIImage(cvPixelBuffer: mask), tools = CIContext(), inner = veil.applyingFilter("CIMorphologyMinimum", parameters: ["inputRadius": Double(max(w, h)) / 330]).applyingGaussianBlur(sigma: 1.4).cropped(to: veil.extent)
+            if let flat = tools.createCGImage(veil, from: veil.extent), let m = grid(flat, n), let fine = tools.createCGImage(inner, from: veil.extent) {
+                // Un objet blanc sur du blanc n'a pas d'intérieur sûr : il se fond tout entier, sans taches.
+                let away = (0..<n * n).filter { m[$0 * 4] > 128 }.map { labs[$0].distance(back) }.sorted()
+                if away.count > 20, away[away.count / 2] > 0.16 { held = pixels(fine, w, h) }
+            }
+        }
+        let c = back.rgb, white = [c.0, c.1, c.2].map { Float(max(0.6, $0 * 0.975) * 255) }
+        px.withUnsafeMutableBufferPointer { p in
+            for i in 0..<w * h {
+                let k = i * 4, r = min(1, Float(p[k]) / white[0]), g = min(1, Float(p[k + 1]) / white[1]), b = min(1, Float(p[k + 2]) / white[2])
+                let own = 1 - min(r, g, b), a = max(own, held.map { Float($0[k]) / 255 } ?? 0)
+                // Couleurs déjà multipliées par leur transparence, comme l'image les range.
+                p[k] = UInt8(max(0, min(1, r - (1 - a))) * 255); p[k + 1] = UInt8(max(0, min(1, g - (1 - a))) * 255); p[k + 2] = UInt8(max(0, min(1, b - (1 - a))) * 255); p[k + 3] = UInt8(a * 255)
+            }
+        }
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        return px.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.makeImage() }
+    }
+    private static func png(_ i: CGImage) -> Data? { NSBitmapImageRep(cgImage: i).representation(using: .png, properties: [:]) }
+    /// L'image réduite à une grille de points, en rouge, vert, bleu et transparence.
+    private static func grid(_ image: CGImage, _ n: Int) -> [UInt8]? { pixels(image, n, n) }
+    private static func pixels(_ image: CGImage, _ w: Int, _ h: Int) -> [UInt8]? {
+        var px = [UInt8](repeating: 0, count: w * h * 4); guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let done = px.withUnsafeMutableBytes { p in
+            guard let c = CGContext(data: p.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            c.interpolationQuality = .medium; c.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h)); return true
+        }
+        return done ? px : nil
+    }
+    /// Au plus près de ce que ces points désignent.
+    private static func crop(_ image: CGImage, _ cells: [Int], _ n: Int) -> CGImage? {
+        guard let x0 = cells.map({ $0 % n }).min(), let x1 = cells.map({ $0 % n }).max(), let y0 = cells.map({ $0 / n }).min(), let y1 = cells.map({ $0 / n }).max(), x1 > x0, y1 > y0 else { return nil }
+        let kx = Double(image.width) / Double(n), ky = Double(image.height) / Double(n)
+        let box = CGRect(x: Double(max(0, x0 - 1)) * kx, y: Double(max(0, y0 - 1)) * ky, width: Double(min(n, x1 + 2) - max(0, x0 - 1)) * kx, height: Double(min(n, y1 + 2) - max(0, y0 - 1)) * ky).integral
+        return image.cropping(to: box)
     }
 }
 

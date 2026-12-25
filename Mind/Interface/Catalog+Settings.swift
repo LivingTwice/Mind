@@ -75,6 +75,7 @@ struct SettingsView: View {
     /// Relu quand la personne revient des réglages du Mac.
     @State private var rights = (Grasp.trusted, Grasp.sees)
     @State private var linked = Runner.linked()
+    @State private var guided = false
     @State private var secret = ""
     private let tabs = [("Apparence", "circle.lefthalf.filled"), ("Partout", "macwindow.on.rectangle"), ("Capture", "tray.and.arrow.down"), ("Esprit", "sparkles"), ("Tags", "number"), ("iCloud", "icloud"), ("Bibliothèque", "archivebox")]
     private var tab: String { get { model.tab } nonmutating set { model.tab = newValue } }
@@ -98,7 +99,7 @@ struct SettingsView: View {
                 }
                 Spacer()
                 Button { model.panel = .tour } label: { HStack(spacing: 11) { Image(systemName: "signpost.right").frame(width: 18); Text("Visite guidée"); Spacer() }.font(.label(13)).foregroundStyle(Color.soft).padding(.horizontal, 12).padding(.vertical, 8).contentShape(.rect) }.buttonStyle(.row).padding(.bottom, 8)
-                HStack(spacing: 8) { Mark(size: 15); Text("Mind 2.0").font(.label(11.5)).foregroundStyle(Color.faint) }.padding(.leading, 12)
+                HStack(spacing: 8) { Mark(size: 15); Text("Mind \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")").font(.label(11.5)).foregroundStyle(Color.faint) }.padding(.leading, 12)
             }
             .padding(24).frame(width: 206).background(Color.wash.opacity(0.5))
             ScrollView {
@@ -125,8 +126,16 @@ struct SettingsView: View {
                     case "Capture":
                         line("Fichiers et dossiers", "Images, PDF, EPUB, audio, vidéo, Markdown. Tu peux aussi les déposer sur la fenêtre, le Dock ou la barre des menus.") { PillButton("Choisir…", "folder") { model.panel = nil; model.pickFiles() } }
                         line("Favoris du navigateur", "Un export HTML de favoris, ou un export CSV de mymind.") { PillButton("Importer…", "square.and.arrow.down") { importLinks() } }
-                        line("Extension Chrome, Edge, Arc, Brave", "Le dossier s’ouvre dans le Finder. Charge-le depuis la page des extensions, en mode développeur.") { PillButton("Afficher", "puzzlepiece.extension") { if let u = Bundle.main.url(forResource: "Extension", withExtension: nil) { NSWorkspace.shared.activateFileViewerSelecting([u]) } } }
-                        line("Garder d’un seul clic", linked.isEmpty ? "Relie l’extension à Mind : une page, un passage ou une image se garde alors sans confirmation. Un petit fichier est posé dans le dossier de chaque navigateur." : "Relié à \(linked.formatted(.list(type: .and).locale(Locale(identifier: "fr_FR")))). Une page, un passage ou une image se garde sans quitter le navigateur.") { PillButton(linked.isEmpty ? "Relier" : "Relier de nouveau", "link") { linked = Runner.link(); model.say(linked.isEmpty ? "Aucun navigateur compatible n’est installé." : "Relié. Recharge l’extension une fois.") } }
+                        line("Extension pour Chrome, Edge, Arc et Brave", linked.isEmpty ? "Un clic sur son icône garde la page. Clic droit sur une image, un passage ou un lien : « Envoyer sur Mind ». Une seule installation suffit." : "Reliée à \(linked.formatted(.list(type: .and).locale(Locale(identifier: "fr_FR")))). Un clic garde la page ; clic droit pour une image, un passage ou un lien.") { PillButton(linked.isEmpty ? "Installer" : "Réinstaller", "puzzlepiece.extension") { install() } }
+                        if guided {
+                            VStack(alignment: .leading, spacing: 11) {
+                                step(1, "Dans la page des extensions, active **Mode développeur**, en haut à droite.")
+                                step(2, "Glisse le dossier **Extension**, ouvert dans le Finder, sur cette page.")
+                                step(3, "Épingle Mind à la barre : l’icône en forme de puzzle, puis l’épingle.")
+                                if !linked.isEmpty { Text("Adresse de la page, déjà copiée : \(Runner.shelf)").font(.label(11.5)).foregroundStyle(Color.faint).textSelection(.enabled).padding(.leading, 32) }
+                            }
+                            .padding(.vertical, 15).transition(.opacity.combined(with: .move(edge: .top)))
+                        }
                         line("Signet pour Safari", "Colle-le comme adresse d’un favori. Un clic propose la page à Mind.") { PillButton("Copier", "bookmark") { model.copy("javascript:(()=>{const d=document,m=k=>(d.querySelector(`meta[property='${k}']`)||{}).content||'',i=d.querySelector('#landingImage,#imgBlkFront,#ebooksImgBlkFront');location.href='mind://save?'+new URLSearchParams({url:location.href,title:((d.querySelector('#productTitle')||{}).textContent||m('og:title')||d.title).trim().slice(0,300),image:((i&&i.src)||m('og:image')).slice(0,900),isbn:(d.body.innerText.match(/ISBN-13[^0-9]*([0-9-]{13,17})/)||[])[1]||'',text:String(getSelection()).slice(0,6000)})})()") } }
                     case "Esprit":
                         line("Intelligence locale", Mindset.status) { Circle().fill(Mindset.available ? Color(hex: "#46A866") : Color.faint).frame(width: 10, height: 10) }
@@ -182,6 +191,15 @@ struct SettingsView: View {
             .padding(.vertical, 17)
             Rectangle().fill(Color.line.opacity(0.7)).frame(height: 0.7)
         }
+    }
+    /// Relie Mind aux navigateurs présents, montre le dossier à glisser et ouvre la page qui l'attend.
+    private func install() {
+        linked = Runner.link(); withAnimation(.settle) { guided = !linked.isEmpty }
+        guard !linked.isEmpty else { model.say("Aucun navigateur compatible n’est installé."); return }
+        model.copy(Runner.shelf); Runner.unpack()
+    }
+    private func step(_ n: Int, _ words: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 11) { Text("\(n)").font(.label(11.5, .bold)).foregroundStyle(Color.flame).frame(width: 21, height: 21).background(Color.flame.opacity(0.13), in: .circle); Text(words).font(.label(12.5)).foregroundStyle(Color.ink.opacity(0.85)).fixedSize(horizontal: false, vertical: true) }
     }
     private func toggle(_ name: String, _ help: String, _ value: Binding<Bool>) -> some View { line(name, help) { Toggle(name, isOn: value).toggleStyle(.switch).tint(Color.flame) } }
 

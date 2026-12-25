@@ -265,12 +265,39 @@ private struct ReaderText: NSViewRepresentable {
     final class Column: NSTextView {
         var column: CGFloat = 640
         var strike: (String) -> Bool = { _ in false }, touch: (Int) -> Bool = { _ in false }
+        /// L'image d'ouverture, bord à bord, qui défile avec le texte.
+        var opening: CGImage?
+        /// La grande lettre du premier paragraphe : sa place dans le texte, son dessin.
+        var initial: (at: Int, letter: NSAttributedString, lines: Int)?
+        private var spot: NSRect?
+        var sky: CGFloat { opening.map { min(bounds.width * CGFloat($0.height) / CGFloat($0.width), max(250, bounds.width * 0.5), 460) } ?? 0 }
+        private var top: CGFloat { opening == nil ? 78 : sky + 40 }
         // Sans cela, la marge haute disparaît tant que la hauteur n'est pas recalculée.
-        override var textContainerOrigin: NSPoint { NSPoint(x: textContainerInset.width, y: 78) }
-        override func setFrameSize(_ s: NSSize) { super.setFrameSize(s); let side = max(34, (s.width - column) / 2); if abs(textContainerInset.width - side) > 0.5 { textContainerInset = NSSize(width: side, height: 78) } }
+        override var textContainerOrigin: NSPoint { NSPoint(x: textContainerInset.width, y: top) }
+        override func setFrameSize(_ s: NSSize) { super.setFrameSize(s); fit() }
+        func fit() {
+            let side = max(34, (bounds.width - column) / 2), h = (top + 78) / 2
+            if abs(textContainerInset.width - side) > 0.5 || abs(textContainerInset.height - h) > 0.5 { let narrow = abs(textContainerInset.width - side) > 0.5; textContainerInset = NSSize(width: side, height: h); if narrow { settle() } }
+        }
+        /// Le texte s'écarte pour laisser la place à la lettrine.
+        func settle() {
+            guard let c = textContainer, let l = layoutManager else { return }
+            c.exclusionPaths = []; spot = nil
+            guard let initial, initial.at < (string as NSString).length else { return }
+            let g = l.glyphIndexForCharacter(at: initial.at); l.ensureLayout(forGlyphRange: NSRange(location: 0, length: g + 1))
+            let line = l.lineFragmentUsedRect(forGlyphAt: g, effectiveRange: nil), size = initial.letter.size(), step = l.lineFragmentRect(forGlyphAt: g, effectiveRange: nil).height
+            guard c.size.width > 380 else { return }
+            let r = NSRect(x: 0, y: line.minY, width: size.width + 14, height: step * CGFloat(initial.lines) - 6)
+            c.exclusionPaths = [NSBezierPath(rect: r)]; spot = r
+        }
         /// Le trait d'une citation et le fond d'un bloc de code, dessinés sous le texte.
         override func drawBackground(in rect: NSRect) {
             super.drawBackground(in: rect)
+            if let i = opening, rect.minY < sky, let g = NSGraphicsContext.current?.cgContext {
+                let box = NSRect(x: 0, y: 0, width: bounds.width, height: sky), k = max(box.width / CGFloat(i.width), box.height / CGFloat(i.height)), w = CGFloat(i.width) * k, h = CGFloat(i.height) * k
+                g.saveGState(); g.clip(to: box); g.interpolationQuality = .high; g.translateBy(x: 0, y: box.midY); g.scaleBy(x: 1, y: -1); g.draw(i, in: CGRect(x: (box.width - w) / 2, y: -h / 2, width: w, height: h)); g.restoreGState()
+            }
+            if let spot, let initial { let s = initial.letter.size(); initial.letter.draw(at: NSPoint(x: textContainerOrigin.x + 5, y: textContainerOrigin.y + spot.midY - s.height / 2 + 1)) }
             guard let l = layoutManager, let c = textContainer, let s = textStorage, s.length > 0 else { return }
             let o = textContainerOrigin, seen = l.characterRange(forGlyphRange: l.glyphRange(forBoundingRect: rect.offsetBy(dx: -o.x, dy: -o.y), in: c), actualGlyphRange: nil)
             s.enumerateAttribute(.dress, in: seen) { v, r, _ in
@@ -318,12 +345,25 @@ private struct ReaderText: NSViewRepresentable {
         guard key != mate.key else { return }
         let first = mate.key == 0 || mate.card != card.id, keep = first ? card.progress : mate.fraction(scroll)
         mate.key = key; mate.card = card.id; v.column = column; v.setFrameSize(v.frame.size)
-        let (text, stops) = compose(); v.textStorage?.setAttributedString(text)
+        let (text, stops, head) = compose(); v.opening = head.image; v.initial = head.letter
+        v.textStorage?.setAttributedString(text); v.fit(); v.settle(); v.needsDisplay = true
         DispatchQueue.main.async { if self.mate.stops != stops { self.mate.stops = stops }; mate.jump(scroll, keep) }
         // La première mise en page se termine parfois après coup.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { if mate.key == key { mate.jump(scroll, keep) } }
     }
-    private func compose() -> (NSAttributedString, [ReaderStop]) {
+    private typealias Head = (image: CGImage?, letter: (at: Int, letter: NSAttributedString, lines: Int)?)
+    /// Une encyclopédie commence par sa fiche ; l'article commence par son texte. La fiche attend la fin de l'introduction. Un sommaire vide disparaît.
+    private static func order(_ list: [Block]) -> [Block] {
+        func row(_ b: Block) -> Bool { b.form == .paragraph && (b.level ?? 0) < 0 }
+        func said(_ b: Block) -> Bool { b.form == .paragraph && !row(b) && b.text.count > 80 }
+        var out = list
+        if let start = out.firstIndex(where: said), start < 60, out[..<start].filter(row).count > 2 {
+            let sheet = out[..<start].filter { row($0) || $0.form == .image || $0.form == .paragraph }, end = out[start...].firstIndex { $0.form == .heading } ?? min(out.count, start + 2)
+            out = Array(out[..<start].filter { $0.form == .heading } + out[start..<end] + sheet + out[end...])
+        }
+        return out.enumerated().filter { i, b in !(b.form == .heading && i + 1 < out.count && out[i + 1].form == .heading && b.text.folded.range(of: "table of contents|^sommaire$|^contents$|table des matieres|on this page|sur cette page", options: .regularExpression) != nil) }.map(\.element)
+    }
+    private func compose() -> (NSAttributedString, [ReaderStop], Head) {
         let out = NSMutableAttributedString(), ink = tone.ink, soft = ink.withAlphaComponent(0.6), flame = NSColor(Color.flame), night = tone == .night
         var stops: [ReaderStop] = []
         func style(_ line: CGFloat, _ after: CGFloat, _ before: CGFloat = 0, _ indent: CGFloat = 0, hang: CGFloat = 0) -> NSMutableParagraphStyle { let p = NSMutableParagraphStyle(); p.lineSpacing = line; p.paragraphSpacing = after; p.paragraphSpacingBefore = before; p.headIndent = indent + hang; p.firstLineHeadIndent = indent; p.hyphenationFactor = 0.4; if hang > 0 { p.tabStops = [NSTextTab(textAlignment: .left, location: indent + hang)] }; return p }
@@ -355,12 +395,37 @@ private struct ReaderText: NSViewRepresentable {
             let p = style(0, said ? size * 0.35 : size * 1.1, size * 0.5); if w < column - 20 { p.alignment = .center }
             let m = NSMutableAttributedString(attachment: a); m.addAttribute(.paragraphStyle, value: p, range: NSRange(location: 0, length: m.length)); m.append(NSAttributedString(string: "\n")); out.append(m)
         }
-        add(card.name, NoteFace.serif.ns(size * 2.05, .semibold), ink, style(2, size * 0.7))
-        let source = card.facts["Source"] ?? card.domain, line = [card.author, source.folded == card.author.folded ? "" : source, card.facts["Publié"] ?? "", card.kind == .site ? card.facts["Pages gardées"].map { "\($0) page\($0 == "1" ? "" : "s")" } ?? "" : "", card.facts["Lecture"] ?? ""].filter { !$0.isEmpty }.joined(separator: "  ·  ")
+        var blocks = Self.order(content.blocks.isEmpty ? content.plain.components(separatedBy: "\n").map { Block(text: $0) } : content.blocks), head: Head = (nil, nil)
+        // Une belle image ouvre l'article bord à bord. Trop petite ou trop haute, elle reste dans le texte.
+        func large(_ file: String) -> CGImage? { guard !file.isEmpty, let i = Eye.thumbnail(Store.locate(file, ImageBank.shared.media), 2200), i.width >= 760, Double(i.width) > Double(i.height) * 1.2 else { return nil }; return i }
+        var credit = ""
+        if card.kind == .article {
+            let i = blocks.prefix(4).firstIndex { $0.form == .image }
+            if let i, let own = large(blocks[i].file) { head.image = own; credit = blocks[i].text.clean; blocks.remove(at: i) }
+            else if let own = large(card.cover) {
+                head.image = own
+                // La même, plus petite, n'a pas à se répéter juste après.
+                if let i, let small = Eye.thumbnail(Store.locate(blocks[i].file, ImageBank.shared.media), 200), abs(Double(small.width) / Double(small.height) - Double(own.width) / Double(own.height)) < 0.03 { credit = blocks[i].text.clean; blocks.remove(at: i) }
+            }
+        }
+        if !credit.isEmpty { let p = style(1, size * 0.9); p.alignment = .right; add(credit.clipped(160), NoteFace.round.ns(size * 0.62), soft, p) }
+        // L'enseigne au-dessus, le titre, le chapeau, puis qui l'a écrit et quand.
+        let source = card.facts["Source"] ?? card.domain
+        if card.kind == .article, !source.isEmpty {
+            let p = style(0, size * 0.55)
+            if let i = Badge.image(card) { let a = NSTextAttachment(), side = size * 0.95; a.image = NSImage(cgImage: i, size: NSSize(width: side, height: side)); a.bounds = CGRect(x: 0, y: -side * 0.17, width: side, height: side); let m = NSMutableAttributedString(attachment: a); m.append(NSAttributedString(string: "  ")); m.addAttribute(.paragraphStyle, value: p, range: NSRange(location: 0, length: m.length)); out.append(m) }
+            add(source, NoteFace.round.ns(size * 0.74, .semibold), flame, p)
+        }
+        add(card.name, NoteFace.serif.ns(size * 2.1, .semibold), ink, { let p = style(1, size * 0.6); p.hyphenationFactor = 0; p.lineHeightMultiple = 0.96; return p }())
+        let first = blocks.first { $0.form == .paragraph && ($0.level ?? 0) >= 0 && !$0.text.clean.isEmpty }?.text.folded ?? "", lead = card.kind == .article ? card.lead : ""
+        if !lead.isEmpty, !first.hasPrefix(lead.folded.prefix(40).description), !lead.hasSuffix("…") { add(lead, NSFontManager.shared.convert(NoteFace.serif.ns(size * 1.16), toHaveTrait: .italicFontMask), ink.withAlphaComponent(0.72), style(size * 0.28, size * 0.8)) }
+        let line = [card.author, card.kind == .article || source.folded == card.author.folded ? "" : source, card.facts["Publié"] ?? "", card.kind == .site ? card.facts["Pages gardées"].map { "\($0) page\($0 == "1" ? "" : "s")" } ?? "" : "", card.facts["Lecture"] ?? ""].filter { !$0.isEmpty }.joined(separator: "  ·  ")
         if !line.isEmpty { add(line, NoteFace.round.ns(size * 0.72, .medium), soft, style(2, size * 1.6)) }
-        if !card.cover.isEmpty, !content.blocks.prefix(4).contains(where: { $0.form == .image }), card.kind == .article { picture(card.cover) }
-        let base = face.ns(size), blocks = content.blocks.isEmpty ? content.plain.components(separatedBy: "\n").map { Block(text: $0) } : content.blocks
+        if head.image == nil, !card.cover.isEmpty, !blocks.prefix(4).contains(where: { $0.form == .image }), card.kind == .article { picture(card.cover) }
+        let base = face.ns(size)
         var number: [Int: Int] = [:], grid: NSTextTable?, row = 0
+        var begun = false
+        let long = blocks.reduce(0) { $0 + ($1.form == .paragraph ? $1.text.count : 0) }
         let top = max(2, blocks.compactMap { $0.form == .heading ? $0.level : nil }.min() ?? 2)
         for (i, b) in blocks.enumerated() where !b.text.clean.isEmpty || b.form == .image {
             let depth = max(0, b.level ?? 0), step = size * 1.5
@@ -382,7 +447,14 @@ private struct ReaderText: NSViewRepresentable {
                 continue
             }
             switch b.form {
-            case .paragraph: put(b, base, ink, style(size * 0.46, size * 0.95))
+            case .paragraph:
+                let at = out.length; put(b, base, ink, style(size * 0.46, size * 0.95))
+                // Un long texte s'ouvre sur une lettrine, comme un livre.
+                if card.kind == .article, !begun, stops.isEmpty, b.text.count > 180, long > 2400, let c = b.text.first, c.isLetter, c.isUppercase, !(b.spans ?? []).contains(where: { $0.at == 0 && $0.s != "b" }) {
+                    let n = String(c).utf16.count, r = NSRange(location: at, length: n), letter = NSAttributedString(string: String(c), attributes: [.font: NoteFace.serif.ns(size * 4.15, .medium), .foregroundColor: flame])
+                    out.addAttributes([.font: NSFont.systemFont(ofSize: 0.1), .foregroundColor: NSColor.clear], range: r); head.letter = (at + n, letter, 3)
+                }
+                begun = true
             case .heading:
                 let rank = max(0, (b.level ?? top) - top)
                 stops.append(ReaderStop(id: out.length, title: b.text.replacingOccurrences(of: "\u{2028}", with: " "), level: 2 + rank))
@@ -409,7 +481,7 @@ private struct ReaderText: NSViewRepresentable {
             out.addAttributes([.backgroundColor: NSColor(Color(hex: "#F9C846")).withAlphaComponent(night ? 0.35 : 0.5), .kept: m, .cursor: NSCursor.pointingHand], range: r)
             if let n = notes[m] { out.addAttributes([.toolTip: n, .underlineStyle: NSUnderlineStyle.patternDot.union(.thick).rawValue, .underlineColor: flame], range: r) }
         } }
-        return (out, stops)
+        return (out, stops, head)
     }
     @MainActor final class Mate: NSObject, NSTextViewDelegate {
         var parent: ReaderText, key = 0, card = "", quiet = Date.distantPast, turn: CGFloat = 0

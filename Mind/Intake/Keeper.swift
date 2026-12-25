@@ -271,18 +271,18 @@ final class Keeper {
         guard (try? d.write(to: file)) != nil else { return false }
         return await attach(file, to: id)
     }
-    func keep(image data: Data, title: String = "", page: String = "", space: String? = nil, tags: [String] = [], at point: CGPoint? = nil, seat i: Int = 0, of n: Int = 1) {
+    func keep(image data: Data, title: String = "", page: String = "", space: String? = nil, tags: [String] = [], at point: CGPoint? = nil, seat i: Int = 0, of n: Int = 1, then done: ((String) -> Void)? = nil) {
         guard let ext = data.imageExtension, let name = try? Store.keep(data, ext, in: store.db.media) else { announce("Cette image est illisible.", nil); return }
         let media = store.db.media, box = scene().map { room in enter(Parcel(name: title, symbol: "photo", image: Eye.thumbnail(media.appending(path: name), 400), origin: seat(i, n, point, room))) }
         Task {
             if let old = await twin(media.appending(path: name)) {
                 try? FileManager.default.removeItem(at: media.appending(path: name))
-                _ = meet(old, space, box); announce("Déjà dans ton esprit. Remontée en tête.", old); return
+                _ = meet(old, space, box); announce("Déjà dans ton esprit. Remontée en tête.", old); done?(old); return
             }
             var (card, _) = await Files.describe(name, media: media, title: title); if !page.isEmpty { card.facts["lien"] = page }; if !tags.isEmpty { card.tags = tags }
             if let screen = NSScreen.main, let i = Eye.thumbnail(media.appending(path: name), 6000), i.width == Int(screen.frame.width * screen.backingScaleFactor) { card.kind = .screenshot }
             _ = await ImageBank.shared.load(card.cover, 900)
-            admit(card, space, false, box: box)
+            admit(card, space, false, box: box); done?(card.id)
         }
     }
     /// `from` : le cadre d'où la carte s'envole. `box` : l'élément déjà visible qu'elle remplace.
@@ -481,21 +481,23 @@ final class Keeper {
             if !text.isEmpty, !(card.kind == .site && card.isReadable && !body.blocks.isEmpty) { body = text; store.setBody(id, text) }
             merge(card)
         }
+        // Un objet se pose sur son socle dès que sa photo est là.
+        if card.kind == .product { await pose(id, &card) }
         // Savoir : ce que l'encyclopédie dit de l'œuvre, si aucune étape ne l'a déjà demandé.
         if curious, Catalog.told.contains(card.kind), card.media.isEmpty, card.lists["genres"] == nil, card.phase == .fresh, await learn(&card) { merge(card) }
         // Habiller : un livre, un film ou un album sans visuel le retrouve dans son fichier, puis par son titre.
         if card.cover.isEmpty, card.phase == .fresh, await dress(&card, &body) { store.setBody(id, body); merge(card) }
         // Voir
         let picture = card.cover; var seen = Eye.Sight()
-        if !picture.isEmpty, card.colors.isEmpty || store.prints[id] == nil {
+        if !picture.isEmpty, card.colors.isEmpty || store.prints[id] == nil || card.kind == .product && card.objects.isEmpty {
             // Une affiche ou une couverture se lit aussi : la chaîne, l'éditeur, une accroche. Ses formes, elles, ne disent rien de l'œuvre.
             let deep = Self.depth(card)
             let url = store.file(picture)
-            let sight = await Task.detached(priority: .utility) { Eye.look(url, deep: deep) }.value; seen = sight
-            if card.kind != .palette { card.colors = sight.colors }
+            let sold = card.kind == .product, sight = await Task.detached(priority: .utility) { var s = Eye.look(url, deep: deep); if sold { s.labels = Eye.object(url, s.labels) }; return s }.value; seen = sight
+            if card.kind != .palette, card.kind != .product || card.cutout.isEmpty || card.colors.isEmpty { card.colors = sight.colors }
             // Une vidéo se reconnaît sur toute sa longueur, pas sur une seule image.
             let film = card.kind == .video && !card.media.isEmpty ? store.file(card.media) : nil
-            card.objects = if let film { await Task.detached(priority: .utility) { Eye.seen(await Eye.stills(film)) }.value } else { sight.labels }
+            card.objects = if let film { await Task.detached(priority: .utility) { Eye.seen(await Eye.stills(film)) }.value } else if card.kind == .site { [] } else { sight.labels }
             if !sight.print.isEmpty { store.setPrint(id, sight.print) }
             if sight.text.count > 2, card.kind != .site || body.text.isEmpty { body.ocr = sight.text; store.setBody(id, body) }
             merge(card)
@@ -516,7 +518,7 @@ final class Keeper {
             card.mindTags = store.welcome(await Tagger.settle(labels: await Mindset.watch(labels: card.objects, title: Files.plain(card.title)), vocabulary: store.vocabulary), card)
         } else if card.kind.isPicture || mute {
             card.mindTags = store.welcome(await Tagger.picture(card.objects, text: body.ocr, vocabulary: store.vocabulary), card)
-        } else if card.kind != .palette, !card.name.isEmpty {
+        } else if card.kind != .palette, !card.name.isEmpty, card.phase != .failed {
             let long = text.count > 280, asked = card, whole = body
             let source = await Task.detached(priority: .utility) { Tagger.source(asked, whole) }.value
             if let r = await Tagger.read(source, vocabulary: store.vocabulary) {
@@ -544,8 +546,8 @@ final class Keeper {
         let free = !card.named && !card.kind.isWriting && card.kind != .code && !card.media.isEmpty && (card.title.isEmpty || card.title == Names.title(stem) && Names.rough(stem))
         // La couverture dit le titre et l'auteur quand le fichier ne les donne pas. Sinon, elle n'apprend rien.
         let paper = [.book, .pdf].contains(card.kind) && !card.media.isEmpty, mute = paper && (free || card.author.isEmpty) || card.kind == .video && !card.media.isEmpty, shown = !card.cover.isEmpty && (card.kind.isPicture || mute)
-        guard let r = await DeepSeek.read(source, title: card.title, file: file, seen: card.objects.compactMap(Glossary.word), opening: body.opening(1500), picture: shown ? store.file(card.cover) : nil, vocabulary: words ?? store.vocabulary), !r.tags.isEmpty || !r.title.isEmpty else { if !last.isEmpty { store.jot(seal, "") }; return false }
-        if !r.tags.isEmpty { card.mindTags = store.welcome(Tagger.union(source.given, r.tags, limit: 7), card) }
+        guard let r = await DeepSeek.read(source, title: card.title, file: file, seen: Glossary.tags(card.objects), opening: body.opening(1500), picture: shown ? store.file(card.cover) : nil, vocabulary: words ?? store.vocabulary), !r.tags.isEmpty || !r.title.isEmpty else { if !last.isEmpty { store.jot(seal, "") }; return false }
+        if !r.tags.isEmpty { card.mindTags = store.welcome(Tagger.union(card.kind.isPicture ? Glossary.famous(card.objects) : source.given, r.tags, limit: 8), card) }
         if source.long, !r.summary.isEmpty, !body.opening(400).isEmpty { card.tldr = r.summary }
         if free, !r.title.isEmpty { card.title = r.title }
         // Un livre au titre tiré de son fichier reprend le vrai, si c'est bien du même qu'il s'agit.
@@ -609,12 +611,33 @@ final class Keeper {
         if card.cover.isEmpty, curious, Catalog.covered.contains(card.kind) { await Catalog.dress(&card, media: media) }
         return !card.cover.isEmpty || !body.blocks.isEmpty
     }
+    /// Une photo de boutique, sur fond uni : l'objet est détouré et prend ses propres couleurs. Un décor, lui, reste entier. Le fond se rend d'un clic, et ne se retire plus ensuite.
+    private func pose(_ id: String, _ card: inout Card) async {
+        guard card.kind == .product, !card.cover.isEmpty, card.facts["brut"] == nil, let now = store[id], now.cutout.isEmpty else { return }
+        let face = card.cover, url = store.file(face), media = store.db.media
+        let p = await Task.detached(priority: .userInitiated) { Eye.pose(url) }.value
+        guard store[id]?.cover == face, let png = p.png, let name = try? Store.keep(png, "png", in: media) else { return }
+        _ = await ImageBank.shared.load(name, 900)
+        withAnimation(.glide) { store.update(id) { c in c.cutout = name; c.facts["pose"] = String(format: "%.3f", p.aspect); if !p.colors.isEmpty { c.colors = p.colors } } }
+        if let c = store[id] { card.cutout = c.cutout; card.colors = c.colors; card.facts["pose"] = c.facts["pose"] }
+    }
+    /// Une autre vue de l'objet devient sa photo.
+    func wear(_ id: String, _ file: String) { guard store[id]?.cover != file else { return }; redress(id, file, Eye.aspect(store.file(file)), quiet: true) }
+    /// Les objets rangés avant l'étiquette et le socle les reçoivent une fois, sans bruit.
+    private func stage() {
+        guard store.db.pref("posed") != "1" else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(4))
+            for old in store.alive where old.kind == .product && !old.example && old.phase != .fresh { var c = old; await pose(old.id, &c) }
+            store.jot("posed", "1")
+        }
+    }
     /// La couverture que la personne vient de choisir. Une nouvelle analyse n'y touchera plus.
-    func redress(_ id: String, _ file: String, _ aspect: Double) {
+    func redress(_ id: String, _ file: String, _ aspect: Double, quiet: Bool = false) {
         guard var card = store[id] else { return }
         store.update(id) { $0.lists["dressed"] = [file] }
         card.cover = file; card.aspect = aspect
-        Task { await paint(id, card); announce("Nouvelle couverture.", nil) }
+        Task { await paint(id, card); if card.kind == .product, let c = store[id] { var c = c; await pose(id, &c) }; if !quiet { announce(card.kind == .product ? "Nouvelle photo." : "Nouvelle couverture.", nil) } }
     }
     /// Retour à la couverture que Mind dessine. Les mots lus sur l'ancienne ne valent plus.
     func undress(_ id: String) {
@@ -625,15 +648,15 @@ final class Keeper {
     private func paint(_ id: String, _ dressed: Card) async {
         _ = await ImageBank.shared.load(dressed.cover, 900)
         let url = store.file(dressed.cover), sight = await Task.detached(priority: .utility) { Eye.look(url) }.value
-        withAnimation(.glide) { store.update(id) { $0.cover = dressed.cover; $0.aspect = dressed.aspect; $0.cutout = ""; $0.colors = sight.colors; if $0.author.isEmpty { $0.author = dressed.author }; $0.facts.merge(dressed.facts) { mine, _ in mine } } }
+        withAnimation(.glide) { store.update(id) { $0.cover = dressed.cover; $0.aspect = dressed.aspect; $0.cutout = ""; $0.facts["pose"] = nil; $0.colors = sight.colors; if $0.author.isEmpty { $0.author = dressed.author }; $0.facts.merge(dressed.facts) { mine, _ in mine } } }
         if !sight.print.isEmpty, Self.depth(dressed) == .whole { store.setPrint(id, sight.print) }
         if Self.depth(dressed) != .colors { store.edit(id) { $0.ocr = sight.text } }
     }
     /// Les livres rangés avant que Mind sache lire tous les EPUB retrouvent leur couverture et leur texte. Une seule fois.
     func mend() {
         // Une bibliothèque neuve n'a rien à reprendre. Ce qui arrivera d'un autre Mac l'a déjà été là-bas.
-        guard store.cards.values.contains(where: { !$0.example }) else { for (k, v) in ["mended": "2", "tagged": "3", "titled": "1", "seen": "1", "singles": "1"] { store.db.setPref(k, v) }; return }
-        rename(); part(); study(after: 8); reread()
+        guard store.cards.values.contains(where: { !$0.example }) else { for (k, v) in ["mended": "2", "tagged": "4", "titled": "1", "seen": "1", "singles": "1", "posed": "1"] { store.db.setPref(k, v) }; return }
+        rename(); part(); stage(); study(after: 8); reread()
         guard store.db.pref("mended") != "2" else { retag(); return }
         let books = store.alive.filter { $0.kind == .book && $0.media.hasSuffix(".epub") }.map(\.id), media = store.db.media
         Task {
@@ -652,7 +675,7 @@ final class Keeper {
     }
     /// Les tags et les titres trouvés avant que Mind ait ses rayons et son dictionnaire sont repris une seule fois, sans bruit, un par un. Ceux que tu as posés ou choisis ne bougent pas.
     private func retag(after wait: Double = 9, afresh: Bool = false) {
-        let last = afresh ? "1" : store.db.pref("tagged") ?? ""; guard last != "3", tidying == nil else { return }
+        let last = afresh ? "1" : store.db.pref("tagged") ?? ""; guard last != "4", tidying == nil else { return }
         tidying = (0, 0)
         Task {
             defer { tidying = nil }
@@ -661,7 +684,7 @@ final class Keeper {
             var vocabulary = store.ownTags, done = Set((afresh ? "" : store.db.pref("rangement") ?? "").components(separatedBy: " "))
             // Les images d'abord : c'est là que l'on se trompait le plus, et là que l'on va le plus vite.
             // Une bibliothèque déjà reprise n'a plus que ses images à montrer au nouveau regard.
-            let list = store.alive.sorted(by: { $0.kind.isPicture && !$1.kind.isPicture }).filter { !$0.example && $0.phase != .fresh && $0.kind != .palette && !done.contains($0.id) && (last != "2" || $0.kind.isPicture) }
+            let list = store.alive.sorted(by: { $0.kind.isPicture && !$1.kind.isPicture }).filter { !$0.example && $0.phase != .fresh && $0.kind != .palette && !done.contains($0.id) && (!["2", "3"].contains(last) || $0.kind.isPicture || $0.kind == .product) }
             for (n, first) in list.enumerated() {
                 tidying = (n, list.count)
                 while store.thinking.contains(first.id) || !queue.isEmpty { try? await Task.sleep(for: .seconds(1)) }
@@ -669,6 +692,8 @@ final class Keeper {
                 guard let old = store[first.id], old.deleted == nil else { continue }
                 let body = await store.fetch(old.id); var card = old, sight = Eye.Sight(), fresh: [String]? = nil
                 if await settled(old, body) { done.insert(old.id); continue }
+                // Ce qu'un objet montre dit aussi ce qu'il est.
+                if card.kind == .product, !card.cover.isEmpty { let url = store.file(card.cover); card.objects = await Task.detached(priority: .utility) { Eye.object(url, Eye.look(url).labels) }.value }
                 if card.kind.isPicture, !card.cover.isEmpty {
                     let url = store.file(card.cover); sight = await Task.detached(priority: .utility) { Eye.look(url) }.value
                     card.objects = sight.labels
@@ -691,7 +716,7 @@ final class Keeper {
                 }
                 done.insert(old.id); store.jot("rangement", done.joined(separator: " "))
             }
-            store.jot("tagged", "3"); store.jot("rangement", "")
+            store.jot("tagged", "4"); store.jot("rangement", "")
         }
     }
 
@@ -720,7 +745,7 @@ final class Keeper {
             c.deleted = mine.deleted; c.touched = mine.touched; c.progress = mine.progress; c.look = mine.look; c.cutout = mine.cutout
             if mine.named { c.title = mine.title; c.named = true }
             // La couverture et le lien ont pu être choisis pendant l'analyse.
-            c.facts["lien"] = mine.facts["lien"]; c.lists["dressed"] = mine.lists["dressed"]
+            for k in ["lien", "pose", "brut"] { c.facts[k] = mine.facts[k] }; c.lists["dressed"] = mine.lists["dressed"]
             // Les morceaux entiers se cherchent à part, dès que la carte s'ouvre.
             if new.lists["full"] == nil { c.lists["full"] = mine.lists["full"] }
             if let own = mine.dressed, own != new.cover { c.cover = own; c.aspect = mine.aspect; c.colors = mine.colors }
@@ -771,7 +796,7 @@ final class Keeper {
     func refresh(_ id: String) {
         store.update(id) { c in
             // Une couverture choisie à la main reste.
-            c.phase = .fresh; c.colors = []; c.lists["genres"] = nil; if c.media.isEmpty, c.dressed == nil { c.cover = "" }
+            c.phase = .fresh; c.colors = []; c.lists["genres"] = nil; if c.media.isEmpty, c.dressed == nil { c.cover = ""; if c.kind == .product { c.cutout = ""; c.gallery = []; for k in ["pose", "Avant", "Stock"] { c.facts[k] = nil } } }
             if !c.url.isEmpty, !c.kind.isWriting, !c.named { c.title = "" }
         }
         if let c = store[id], !c.url.isEmpty, c.media.isEmpty { unread.insert(id) }

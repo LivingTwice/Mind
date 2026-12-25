@@ -45,21 +45,17 @@ struct PaletteArt: View {
 }
 
 /// Une page web dans sa fenêtre. Au survol, elle défile.
+
+/// Une page dans sa fenêtre. La barre prend la teinte du haut de la page, comme si le site l'avait dessinée.
 struct SiteArt: View {
     let card: Card, size: CGSize
     @Environment(\.pointer) private var pointer
     @Environment(\.setting) private var setting
     var body: some View {
-        let bar: CGFloat = setting == .mini ? 8 : 24, w = size.width, view = size.height - bar, t = Tint(card)
+        let bar: CGFloat = setting == .mini ? 8 : 28, w = size.width, view = size.height - bar, t = Tint(card)
         let tall = w / max(0.1, card.aspect), travel = max(0, tall - view), go = pointer.inside && setting != .mini
         VStack(spacing: 0) {
-            HStack(spacing: 5) {
-                if setting != .mini {
-                    ForEach(0..<3, id: \.self) { _ in Circle().fill(Color.faint.opacity(0.55)).frame(width: 6.5, height: 6.5) }
-                    Text(card.domain).font(.label(10)).foregroundStyle(Color.soft).lineLimit(1).frame(maxWidth: .infinity).padding(.trailing, 30)
-                }
-            }
-            .padding(.horizontal, 10).frame(height: bar).background(Color.pair("#F7F8FA", "#262831"))
+            SiteBar(card: card, height: bar, bare: setting == .mini)
             Group {
                 if card.cover.isEmpty { blank(t) }
                 else if card.facts["shot"] == nil { Picture(file: card.cover, side: w).frame(width: w, height: view).clipped() }
@@ -71,13 +67,67 @@ struct SiteArt: View {
             }
         }
         .frame(width: w, height: size.height).background(Color.paper).clipShape(.rect(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.pair("#000000", "#FFFFFF").opacity(0.08), lineWidth: 0.7))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.pair("#000000", "#FFFFFF").opacity(0.09), lineWidth: 0.7))
         .shadow(color: .black.opacity(0.08), radius: 9, y: 4)
     }
     private func blank(_ t: Tint) -> some View {
         ZStack {
             LinearGradient(colors: [t.colors[0].lit(0.72).color, t.colors[1].lit(0.84).color], startPoint: .topLeading, endPoint: .bottomTrailing)
             Text(String(card.domain.first ?? "•").uppercased()).font(.voice(size.width * 0.34, .medium)).foregroundStyle(.white.opacity(0.92))
+        }
+    }
+}
+/// La barre : trois pastilles, l'icône et l'adresse du site.
+struct SiteBar: View {
+    let card: Card, height: CGFloat
+    var bare = false, large = false
+    var body: some View {
+        let tint = card.facts["teinte"], dark = tint.map { Lab(hex: $0).l < 0.6 }
+        let ground = tint.map { Color(hex: $0) } ?? .pair("#F7F8FA", "#262831"), ink = dark.map { $0 ? Color.white : Color(hex: "#1B1C24") } ?? .ink, dot: CGFloat = large ? 10 : 6.5
+        HStack(spacing: large ? 7 : 5) {
+            if !bare {
+                ForEach(0..<3, id: \.self) { _ in Circle().fill(ink.opacity(0.2)).frame(width: dot, height: dot) }
+                HStack(spacing: large ? 7 : 5) { Badge(card: card, side: large ? 16 : 12); Text(card.domain).font(.label(large ? 12.5 : 10.5, .medium)).foregroundStyle(ink.opacity(0.68)).lineLimit(1) }
+                    .frame(maxWidth: .infinity).padding(.trailing, large ? 44 : 30)
+            }
+        }
+        .padding(.horizontal, large ? 16 : 11).frame(height: height).background(ground).overlay(alignment: .bottom) { if !bare { Rectangle().fill(ink.opacity(0.07)).frame(height: 0.7) } }
+    }
+}
+/// L'icône du site, quand la carte la connaît.
+struct Badge: View {
+    let card: Card
+    var side: CGFloat = 14
+    var body: some View {
+        if let i = Self.image(card) { Image(decorative: i, scale: 1).resizable().interpolation(.high).frame(width: side, height: side).clipShape(.rect(cornerRadius: side * 0.22, style: .continuous)) }
+    }
+    @MainActor private static var known: [String: CGImage] = [:]
+    @MainActor static func image(_ c: Card) -> CGImage? {
+        guard let s = c.facts["icone"] else { return nil }; if let hit = known[s] { return hit }
+        guard let d = Data(base64Encoded: s), let src = CGImageSourceCreateWithData(d as CFData, nil), let i = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return nil }
+        if known.count > 600 { known.removeAll() }; known[s] = i; return i
+    }
+}
+/// Le site ouvert : sa page se fait défiler à la main, d'un bout à l'autre de la capture. Un clic la rend vivante.
+struct SiteHero: View {
+    let card: Card, size: CGSize
+    var live: () -> Void
+    @State private var at = 0.0
+    var body: some View {
+        let bar: CGFloat = 40, tall = size.width / max(0.1, card.aspect)
+        if card.facts["shot"] == nil || card.cover.isEmpty { Button(action: live) { SiteArt(card: card, size: size).contentShape(.rect) }.buttonStyle(.own).tilts(3, lift: 1.01) }
+        else {
+            VStack(spacing: 0) {
+                SiteBar(card: card, height: bar, large: true)
+                ScrollView {
+                    Button(action: live) { Picture(file: card.cover, side: max(size.width, tall)).frame(width: size.width, height: tall).contentShape(.rect) }.buttonStyle(.own).help("Ouvrir la page vivante, ici")
+                    // La capture s'arrête là ; le site, lui, continue.
+                    Button(action: live) { HStack(spacing: 8) { Text("Continuer sur le site"); Image(systemName: "arrow.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.flame) }.font(.label(13.5, .semibold)).foregroundStyle(Color.ink).frame(maxWidth: .infinity).frame(height: 64).contentShape(.rect) }.buttonStyle(.word)
+                }
+                .scrollIndicators(.automatic).background(Color.paper)
+            }
+            .frame(width: size.width, height: size.height).clipShape(.rect(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.pair("#000000", "#FFFFFF").opacity(0.1), lineWidth: 0.7)).shadow(color: .black.opacity(0.16), radius: 26, y: 14)
         }
     }
 }
@@ -88,29 +138,6 @@ struct Chip: View {
     var body: some View {
         HStack(spacing: 4) { if let symbol { Image(systemName: symbol).font(.system(size: 9.5, weight: .semibold)) }; Text(text).font(.label(11.5, .semibold)) }
             .foregroundStyle(Color(hex: "#1B1C24")).padding(.horizontal, 9).padding(.vertical, 5).background(.white.opacity(0.92), in: .capsule).shadow(color: .black.opacity(0.12), radius: 4, y: 2)
-    }
-}
-
-/// Un objet désiré sur son socle, éclairé par sa propre couleur.
-struct ProductArt: View {
-    let card: Card, size: CGSize
-    @Environment(\.pointer) private var pointer
-    var body: some View {
-        let t = Tint(card), free = !card.cutout.isEmpty, w = size.width, h = size.height
-        ZStack {
-            if free || card.cover.isEmpty {
-                LinearGradient(colors: [t.vivid.lit(0.93, chroma: 0.35).color, t.vivid.lit(0.82, chroma: 0.55).color], startPoint: .top, endPoint: .bottom)
-                Ellipse().fill(.black.opacity(0.2)).frame(width: w * 0.5, height: h * 0.05).blur(radius: 9).offset(y: h * 0.36)
-            }
-            if card.cover.isEmpty { Image(systemName: "bag").font(.system(size: w * 0.24, weight: .thin)).foregroundStyle(t.vivid.lit(0.45).color) }
-            else if free { Picture(file: card.cutout, side: w, mode: .fit).padding(w * 0.12).scaleEffect(pointer.inside ? 1.06 : 1).offset(y: pointer.inside ? -5 : 0).shadow(color: .black.opacity(0.18), radius: 10, y: 8) }
-            else { Picture(file: card.cover, side: w, ground: .white).scaleEffect(pointer.inside ? 1.04 : 1) }
-            Sheen()
-        }
-        .frame(width: w, height: h).clipShape(.rect(cornerRadius: 14, style: .continuous))
-        .overlay(alignment: .topTrailing) { if let p = card.facts["Prix"] { Chip(p).padding(10).offset(y: pointer.inside ? 2 : 0) } }
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.black.opacity(0.05), lineWidth: 0.7))
-        .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
     }
 }
 

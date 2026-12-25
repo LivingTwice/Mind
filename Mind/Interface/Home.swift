@@ -24,7 +24,7 @@ struct HomeView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 // Les autres sens du mot se posent sous la barre : la grille leur laisse la place.
-                Color.clear.frame(height: model.readings.isEmpty || !model.searching ? 150 : 188)
+                Color.clear.frame(height: model.readings.isEmpty && model.when == nil || !model.searching ? 150 : 188)
                 if let s = model.space { SpaceHeader(space: s).padding(.bottom, 22) }
                 if model.searching && model.query.text.isEmpty { StackShelf(width: width).padding(.bottom, 26).transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity)) }
                 if model.isHome && !model.searching { TopOfMind().padding(.bottom, model.store.pinned.isEmpty && model.dragging == nil ? 0 : 30) }
@@ -74,7 +74,7 @@ private struct EmptyResult: View {
         VStack(spacing: 14) {
             Mark(size: 54).opacity(0.9)
             Text(model.query.tokens.contains { $0.value == "trash" } ? "Rien d’oublié." : model.query.text.looseURL != nil ? "Un lien à garder ?" : "Rien de tel dans ton esprit.").font(.voice(28)).italic().foregroundStyle(Color.ink)
-            Text(model.query.text.looseURL != nil ? "La touche Entrée suffit : Mind lit la page et en tire la bonne carte." : "Essaie une couleur, un objet, un mois, une ambiance.").font(.label(13.5)).foregroundStyle(Color.soft)
+            Text(model.query.text.looseURL != nil ? "La touche Entrée suffit : Mind lit la page et en tire la bonne carte." : "Essaie une couleur, un objet, une ambiance, ou « il y a deux semaines ».").font(.label(13.5)).foregroundStyle(Color.soft)
         }
         .frame(maxWidth: .infinity).padding(.top, 90)
     }
@@ -120,8 +120,8 @@ struct SearchHeader: View {
             Rectangle().fill(focused ? Color.flame.opacity(0.55) : Color.line).frame(width: width, height: 1).offset(x: HomeView.left, y: 136 - pull * 0.35).opacity(1 - p * 1.6)
             if let u = model.query.text.looseURL {
                 LinkOffer(url: u) { take(u, whole: $0) }.offset(x: HomeView.left, y: p > 0.5 ? 66 : 146).transition(.opacity)
-            } else if focused && !(suggestions.isEmpty && model.readings.isEmpty) && !model.query.text.isEmpty {
-                HStack(spacing: 8) { ForEach(model.readings) { t in Button { withAnimation(.settle) { var q = model.query; q.text = ""; q.add(t); model.query = q } } label: { ReadingLabel(token: t) }.buttonStyle(.word).help("Chercher plutôt ainsi") }; ForEach(suggestions, id: \.self) { t in Button { withAnimation(.settle) { var q = model.query; q.text = ""; q.add(.tag(t)); model.query = q } } label: { Text("#\(t)").font(.label(12.5)).foregroundStyle(Color.ink).padding(.horizontal, 12).padding(.vertical, 6).glassEffect(.regular.interactive(), in: .capsule) }.buttonStyle(.word) } }
+            } else if focused && !(suggestions.isEmpty && model.readings.isEmpty && model.when == nil) && !model.query.text.isEmpty {
+                HStack(spacing: 8) { if let t = model.when { Button { withAnimation(.settle) { model.commit() } } label: { TimeLabel(token: t) }.buttonStyle(.word).help("Entrée en fait une étiquette") }; ForEach(model.readings) { t in Button { withAnimation(.settle) { var q = model.query; q.text = ""; q.add(t); model.query = q } } label: { ReadingLabel(token: t) }.buttonStyle(.word).help("Chercher plutôt ainsi") }; ForEach(suggestions, id: \.self) { t in Button { withAnimation(.settle) { var q = model.query; q.text = ""; q.add(.tag(t)); model.query = q } } label: { Text("#\(t)").font(.label(12.5)).foregroundStyle(Color.ink).padding(.horizontal, 12).padding(.vertical, 6).glassEffect(.regular.interactive(), in: .capsule) }.buttonStyle(.word) } }
                     .offset(x: HomeView.left, y: p > 0.5 ? 66 : 146).transition(.opacity)
             }
         }
@@ -195,25 +195,47 @@ private struct ReadingLabel: View {
     }
 }
 
+/// Le ciel du voyage dans le temps : de l'aube orangée au soir violet, les deux couleurs de la marque.
+struct Dusk: View {
+    var body: some View { LinearGradient(colors: [Color(hex: "#F59A4F"), Color(hex: "#EC6F5E"), Color(hex: "#A15FC4"), Color(hex: "#6A4BD0")], startPoint: .leading, endPoint: .trailing) }
+}
+/// La période comprise pendant la frappe, avec ses jours exacts.
+private struct TimeLabel: View {
+    let token: Token
+    var body: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90").font(.system(size: 11, weight: .semibold)); Text(token.label).fontWeight(.semibold)
+            if case let e = When.exact(token.value), !e.isEmpty, e.folded != token.label.folded { Text(e).opacity(0.85) }; Text("↩").opacity(0.75)
+        }
+        .font(.label(12.5)).foregroundStyle(.white).lineLimit(1).padding(.horizontal, 13).padding(.vertical, 7).background { Dusk().clipShape(.capsule) }.accessibilityElement(children: .combine)
+    }
+}
+
 struct TokenPill: View {
     let token: Token
     var remove: () -> Void
     @State private var hover = false
+    /// Une date voyage dans le temps : son étiquette porte un ciel.
+    private var sky: Bool { token.form == .date && !token.not }
     var body: some View {
         HStack(spacing: 8) {
             switch token.form {
             case .color: Circle().fill(Color(hex: token.value)).frame(width: 18, height: 18).overlay(Circle().strokeBorder(.white.opacity(0.4), lineWidth: 1))
             case .kind: Image(systemName: Kind(rawValue: token.value)?.symbol ?? "music.note").font(.system(size: 16, weight: .medium)).foregroundStyle(Color.flame)
             case .tag: Text("#").foregroundStyle(Color.flame)
-            case .date: Image(systemName: "calendar").font(.system(size: 15)).foregroundStyle(Color.flame)
+            case .date: Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90").font(.system(size: 15, weight: .semibold)).foregroundStyle(sky ? .white : Color.flame)
             case .like: Mark(size: 18)
+            case .object: Image(systemName: "eye").font(.system(size: 14, weight: .medium)).foregroundStyle(Color.flame)
+            case .words: Image(systemName: "text.viewfinder").font(.system(size: 15, weight: .medium)).foregroundStyle(Color.flame)
+            case .format: Image(systemName: "doc").font(.system(size: 14, weight: .medium)).foregroundStyle(Color.flame)
             default: EmptyView()
             }
             Text((token.not ? "sans " : "") + token.label).lineLimit(1)
-            if hover { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.soft).transition(.scale.combined(with: .opacity)) }
+            if hover { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(sky ? .white.opacity(0.85) : Color.soft).transition(.scale.combined(with: .opacity)) }
         }
-        .font(.label(19, .medium)).foregroundStyle(Color.ink).fixedSize().padding(.horizontal, 16).frame(height: 42).background(Color.paper, in: .capsule).overlay(Capsule().strokeBorder(Color.line, lineWidth: 1))
-        .onHover { h in withAnimation(.quick) { hover = h } }.onTapGesture(perform: remove).hand().accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).help("Retirer")
+        .font(.label(19, .medium)).foregroundStyle(sky ? .white : Color.ink).fixedSize().padding(.horizontal, 16).frame(height: 42)
+        .background { if sky { Dusk().clipShape(.capsule).shadow(color: Color(hex: "#A15FC4").opacity(0.28), radius: 10, y: 4) } else { Capsule().fill(Color.paper) } }.overlay(Capsule().strokeBorder(sky ? .white.opacity(0.25) : Color.line, lineWidth: 1))
+        .onHover { h in withAnimation(.quick) { hover = h } }.onTapGesture(perform: remove).hand().accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).help(token.form == .date ? "\(When.exact(token.value).prefix(1).uppercased())\(When.exact(token.value).dropFirst()). Un clic la retire." : "Retirer")
     }
 }
 
@@ -241,6 +263,14 @@ struct StackShelf: View {
                 ForEach(model.store.tagCounts.prefix(max(3, Int(width - 420) / 110)), id: \.tag) { t in
                     Button { withAnimation(.glide) { model.query.add(.tag(t.tag)) } } label: { Text("#\(t.tag)").font(.label(12.5)).foregroundStyle(Color.soft).lineLimit(1) }.buttonStyle(Pop())
                 }
+            }
+            // Remonter le temps : seulement les moments où l'on a gardé quelque chose.
+            if case let times = model.store.moments, !times.isEmpty {
+                HStack(spacing: 16) {
+                    Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90").font(.system(size: 13, weight: .medium)).foregroundStyle(Color.faint)
+                    ForEach(times) { t in Button { withAnimation(.glide) { model.query.add(t) } } label: { Text(t.label).font(.label(12.5)).foregroundStyle(Color.soft).lineLimit(1) }.buttonStyle(Pop()).help(When.exact(t.value)) }
+                }
+                .padding(.top, -8)
             }
         }
     }

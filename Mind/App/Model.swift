@@ -28,6 +28,8 @@ final class Model {
     private(set) var remark: String?
     /// Les autres sens du mot tapé : une couleur, une date.
     private(set) var readings: [Token] = []
+    /// La période que la phrase tapée désigne, montrée avant même d'être validée.
+    private(set) var when: Token?
     private(set) var seeking = false
     @ObservationIgnored private var finding = Store.Finding()
     @ObservationIgnored private var mended: String?
@@ -221,6 +223,7 @@ final class Model {
         let found = finding.cards
         if found != results { if glide, found.map(\.id) != results.map(\.id) { withAnimation(.glide) { results = found } } else { results = found } }
         if readings != finding.readings { readings = finding.readings }
+        if when != finding.when { withAnimation(.settle) { when = finding.when } }
         if let id = opened, store[id] == nil { opened = nil }
     }
     /// Après une pause dans la frappe : les passages qui en parlent, puis, si rien n'existe, une correction ou des idées voisines.
@@ -259,7 +262,14 @@ final class Model {
         for t in parsed.tokens { next.add(t) }
         next.text = parsed.text
         let words = parsed.text.split(separator: " ").map(String.init)
-        if words.count == 1, mended == nil {
+        if mended == nil, !parsed.text.contains("||") {
+            // « chats décembre 2024 » : la date devient un jeton, les chats restent à creuser.
+            for d in Query.dates(parsed.text) {
+                var q = next; q.text = d.rest; q.add(d.token)
+                if shown.isEmpty || Set(store.search(q, in: space).map(\.id)) == shown { next = q; break }
+            }
+        }
+        if next.text == parsed.text, words.count == 1, mended == nil {
             for t in [Query.lone(words[0]), store.tagCounts.first { $0.tag.folded == words[0].folded }.map { .tag($0.tag) }].compactMap({ $0 }) {
                 var q = next; q.text = ""; q.add(t)
                 if shown.isEmpty || Set(store.search(q, in: space).map(\.id)) == shown { next = q; break }
@@ -410,12 +420,12 @@ final class Model {
     }
     func cut(_ id: String) {
         guard let c = store[id], !c.cover.isEmpty else { return }
-        if !c.cutout.isEmpty { withAnimation(.glide) { store.update(id) { $0.cutout = "" } }; return }
+        if !c.cutout.isEmpty { withAnimation(.glide) { store.update(id) { $0.cutout = ""; if $0.kind == .product { $0.facts["brut"] = "1"; $0.facts["pose"] = nil } } }; return }
         let url = store.file(c.cover), media = store.db.media
         Task {
             let data = await Task.detached { Eye.cutout(url) }.value
             guard let data, let name = try? Store.keep(data, "png", in: media) else { say("Aucun sujet net à détourer."); return }
-            withAnimation(.glide) { store.update(id) { $0.cutout = name } }
+            let shape = Eye.aspect(store.file(name)); withAnimation(.glide) { store.update(id) { $0.cutout = name; if $0.kind == .product { $0.facts["brut"] = nil; $0.facts["pose"] = String(format: "%.3f", shape) } } }
         }
     }
     /// Le seul geste sans retour : il se confirme toujours.
@@ -461,10 +471,10 @@ final class Model {
         let items = Dictionary((URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []).map { ($0.name, $0.value ?? "") }) { a, _ in a }
         switch url.host() {
         case "card": if store[url.lastPathComponent] != nil { front(); open(url.lastPathComponent) }
-        case "search": front(); page = .all; query = Query(text: items["q"] ?? "")
+        case "search": reveal(words: items["q"] ?? "")
         case "save":
             // Le navigateur a la vraie page sous les yeux, même quand le site se ferme aux programmes : ce qu'il y a lu complète la fiche.
-            if let u = items["url"]?.webURL { keeper.tips = [Identity.clean(u).absoluteString: items.filter { ["title", "image", "by", "isbn", "price"].contains($0.key) && !$0.value.clean.isEmpty && $0.value.count < 1200 }] }
+            if let u = items["url"]?.webURL { keeper.tips = [Identity.clean(u).absoluteString: items.filter { ["title", "image", "by", "isbn", "price", "brand", "sells"].contains($0.key) && !$0.value.clean.isEmpty && $0.value.count < 1200 }] }
             suggest([items["text"], items["url"]].compactMap { $0?.clean }.first { !$0.isEmpty }.map { t in items["text"]?.clean.isEmpty == false && items["url"] != nil ? "« \(t.clipped(4000)) »\n\(items["url"]!)" : t } ?? "")
         default: break
         }

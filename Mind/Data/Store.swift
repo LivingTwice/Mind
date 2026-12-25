@@ -64,8 +64,15 @@ final class Store {
 
     // MARK: Recherche
 
+    /// Les moments à revisiter, du plus proche au plus lointain.
+    var moments: [Token] {
+        let dates = alive.filter { !$0.hidden }.map(\.created)
+        let here = Calendar.current.component(.year, from: Date())
+        return (["aujourdhui", "hier", "semaine-1", "mois-1", "ete-\(here)", "annee-1", "\(here - 2)"]).compactMap(Query.date).filter { t in Query.interval(t.value).map { s in dates.contains(where: s.contains) } ?? false }
+    }
+
     /// Ce que la barre a compris et trouvé. `told` : les cartes qui en parlent seulement.
-    struct Finding { var cards: [Card] = [], told: [String] = [], ask = Recall.Ask(), start = false, readings: [Token] = [], among: Set<String> = [] }
+    struct Finding { var cards: [Card] = [], told: [String] = [], ask = Recall.Ask(), start = false, readings: [Token] = [], among: Set<String> = []; /** La période où l'on cherche, dite dans la phrase. */ var when: Token? }
     /// Une carte qui parle de ce que l'on cherche, et le passage qui le prouve.
     struct Mention: Identifiable, Equatable { var card: Card, excerpt: Recall.Excerpt, pages: Bool; var id: String { card.id } }
 
@@ -73,8 +80,15 @@ final class Store {
 
     /// `typing` : le dernier mot peut n'être qu'un début.
     func seek(_ query: Query, in space: Space? = nil, typing: Bool = false) -> Finding {
+        if query.text.contains("||") {
+            // L'un ou l'autre : chaque côté se cherche seul, les plus récentes d'abord.
+            let all = query.sides.map { seek(Query(tokens: query.tokens, text: $0), in: space, typing: typing) }; var out = all.first { !$0.ask.isEmpty } ?? all[0], seen = Set<String>()
+            out.cards = all.flatMap(\.cards).filter { seen.insert($0.id).inserted }.sorted { ($0.touched, $0.id) > ($1.touched, $1.id) }; out.told = all.flatMap(\.told).filter { seen.insert($0).inserted }
+            out.ask.terms = all.flatMap(\.ask.terms); out.readings = []; out.start = false; return out
+        }
         var q = query, out = Finding()
         let typed = Query.parse(q.text)
+        out.when = typed.tokens.first { $0.form == .date && !$0.not }
         for t in typed.tokens { q.add(t) }
         let states = q.tokens.filter { $0.form == .state && !$0.not }.map(\.value)
         let trash = states.contains("trash"), hidden = states.contains("hidden")
@@ -91,10 +105,11 @@ final class Store {
             out.cards = order(pool, q); return out
         }
         // « livre », « rouge », « mars » peuvent aussi désigner un type, une couleur, une date.
-        let words = ask.terms.filter { $0.run.isEmpty && !$0.strict }.compactMap { t in Query.lone(t.raw).map { (t.bare, $0) } }
-        let kinds = words.filter { $0.1.form == .kind }, others = words.filter { $0.1.form != .kind }
-        func look(_ taken: [(String, Token)], _ start: Bool) -> Finding {
-            let rest = ask.without(Set(taken.map(\.0))), room = taken.isEmpty ? pool : pool.filter { c in taken.allSatisfy { keep(c, $0.1) } }, ids = Set(room.map(\.id))
+        let words = ask.terms.filter { $0.run.isEmpty && !$0.strict }.compactMap { t in Query.lone(t.raw).map { (Set([t.bare]), $0) } }
+        let dates = Query.dates(typed.text).map { ($0.words, $0.token) }, said = dates.reduce(into: Set<String>()) { $0.formUnion($1.0) }
+        let kinds = words.filter { $0.1.form == .kind }, others = words.filter { ![.kind, .date].contains($0.1.form) && $0.0.isDisjoint(with: said) } + dates
+        func look(_ taken: [(Set<String>, Token)], _ start: Bool) -> Finding {
+            let rest = ask.without(taken.reduce(into: []) { $0.formUnion($1.0) }), room = taken.isEmpty ? pool : pool.filter { c in taken.allSatisfy { keep(c, $0.1) } }, ids = Set(room.map(\.id))
             if rest.isEmpty { return Finding(cards: order(room, Query(tokens: taken.map(\.1))), ask: rest) }
             let f = memory.find(rest, start: start) { ids.contains($0) }
             return Finding(cards: f.cards.sorted { a, b in abs(a.score - b.score) > 0.5 ? a.score > b.score : (cards[a.id]!.touched, a.id) > (cards[b.id]!.touched, b.id) }.compactMap { cards[$0.id] }, told: f.told, ask: rest)
@@ -105,10 +120,10 @@ final class Store {
         }
         // Le mot lui-même d'abord. Le type s'y ajoute toujours ; la couleur ou la date seulement si rien ne porte ce mot.
         var best = look([], false); if !kinds.isEmpty { let k = look(kinds, false); best = k.ask.isEmpty ? merge(best, k) : merge(k, best) }
-        if best.cards.isEmpty, !others.isEmpty { let f = look(others + kinds, false); if !f.cards.isEmpty { best = f } }
-        else if ask.terms.count == 1 { out.readings = others.map(\.1).filter { t in pool.contains { keep($0, t) } } }
+        if best.cards.isEmpty, !others.isEmpty { let f = look(others + kinds, false); if !f.cards.isEmpty { best = f; out.when = dates.first?.1 ?? out.when } }
+        else if others.count == 1, ask.without(others[0].0).isEmpty { out.readings = others.map(\.1).filter { t in pool.contains { keep($0, t) } } }
         if best.cards.isEmpty, typing { var f = look([], true); if !kinds.isEmpty { f = merge(f, look(kinds, true)) }; if !f.cards.isEmpty { f.told = best.told; best = f; best.start = true } }
-        best.readings = out.readings; best.among = out.among
+        best.readings = out.readings; best.among = out.among; best.when = out.when
         return best
     }
     private func order(_ pool: [Card], _ q: Query) -> [Card] {
@@ -173,6 +188,9 @@ final class Store {
         case .date: return Query.interval(t.value)?.contains(c.created) ?? true
         case .site: return c.domain.contains(t.value) || c.origin.contains(t.value)
         case .text, .like: return true
+        case .object: let w = t.value.split(separator: " ").map { Tagger.root(String($0)) }; return Glossary.said(c.objects).contains { s in let own = Set(s.folded.words.map(Tagger.root)); return w.allSatisfy(own.contains) }
+        case .words: return memory.reads(c.id, t.value)
+        case .format: let f = Set([c.media, c.cover, c.facts["Fichier"] ?? ""].filter { !$0.isEmpty }.prefix(1).map { ($0 as NSString).pathExtension.lowercased() } + [(c.facts["format"] ?? "").lowercased()]); return f.contains(t.value) || t.value == "jpg" && f.contains("jpeg") || t.value == "jpeg" && f.contains("jpg")
         case .state:
             return switch t.value {
             case "todo": c.tasks.total > c.tasks.done

@@ -162,7 +162,7 @@ enum Shelves {
     montagne : x : montagne*, alpinis*, mountain*, everest, himalaya*, escalad*, climb*
     arts martiaux : x : arts martiaux, martial art*, karate, judo, aikido, kung fu, samourai*, samurai*, sabre
     voyage : x : voyage, voyages, voyageur*, travel*, road trip, itineraire*, tour du monde, backpack*, pelerinage*
-    ~mer : x : ocean, oceans, sea, marin, marins, maritime*, navire*, navigat*, voilier*, sailor*, naufrag*, shipwreck*, pirate*, sous marin*
+    ~mer : x : ocean, oceans, sea, marin, marins, maritime*, navire*, navigation maritime, navigatrice*, voilier*, sailor*, naufrag*, shipwreck*, pirate*, sous marin*
     aviation : x : aviat*, pilote de ligne, avion, avions, aircraft, airplane*, pilote d avion
     Japon : x : japon*, japan*, tokyo, kyoto, samourai*, geisha*
     Chine : x : chine, chinois*, china, chinese, pekin
@@ -191,9 +191,10 @@ enum Shelves {
     poésie : d : poesie*, poeme*, poete*, poem*, poet, poetry, sonnet*, haiku*
     langues : d : linguist*, grammair*, grammar, etymolog*, apprendre l anglais, langues etrangeres, foreign language*, bilingu*
     journalisme : x : journalis*, reporter*, press investigation, redaction du journal
-    médias : d : medias, media, desinformation, propagand*, fake news, reseaux sociaux, social media
+    médias : d : medias, mass media, news media, desinformation, propagand*, fake news, reseaux sociaux, social media
     informatique : d : informatique*, ordinateur*, computer*, logiciel*, software, internet, numerique, digital
     programmation : d : programmation, programming, python, javascript, swift, swiftui, algorithm*, codebase, source code, compilateur*, compiler*, developpeur*, developer*, framework*, api
+    web : d : css, html, frontend, front end, browser*, navigateur web, navigateurs web, site web, sites web, website*, web design, webdesign
     intelligence artificielle : x : intelligence artificielle, artificial intelligence, machine learning, deep learning, reseaux de neurones, neural network*, chatgpt, llm, llms, androide*, android, robot*
     cybersécurité : x : cybersecur*, hacker*, hacking, piratage, malware, cryptograph*, vulnerabilit*
     jeu vidéo : d : jeux video, jeu video, video game*, gameplay, nintendo, playstation

@@ -24,7 +24,8 @@ struct Leaflet: Sendable {
     var title = "", author = "", line = "", text = ""
 
     /// Ce que la fiche garde pour elle.
-    static let hushed: Set = ["format", "wave", "embed", "preview", "apple", "shot", "lat", "lon", "Album", "slug", "imdb", "lien", "péage", "Forme", "Mots", "Chapitres"]
+    static let unseen: Set = ["format", "wave", "embed", "preview", "apple", "shot", "lat", "lon", "Album", "slug", "imdb", "lien", "péage", "Forme", "pose", "brut", "teinte", "icone"]
+    static let hushed = unseen.union(["Mots", "Chapitres"])
     static func day(_ d: Date) -> String { d.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "fr_FR"))) }
 
     static func text(_ b: Corpus, title: String = "") -> String {

@@ -104,8 +104,15 @@ enum Files {
     static func born(_ url: URL) -> Date { (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? Date() }
     static func isScreenshot(_ url: URL, _ name: String) -> Bool {
         if name.range(of: "^(Capture d.écran|Screenshot|Screen Shot|CleanShot)", options: [.regularExpression, .caseInsensitive]) != nil { return true }
-        return getxattr(url.path, "com.apple.metadata:kMDItemIsScreenCapture", nil, 0, 0, 0) > 0
+        return getxattr(url.path, "com.apple.metadata:kMDItemIsScreenCapture", nil, 0, 0, 0) > 0 || isPhone(url)
     }
+    /// Une capture d'iPhone ou d'iPad arrive sous un nom muet : un PNG aux dimensions exactes d'un écran, que nul appareil photo n'a signé.
+    private static func isPhone(_ url: URL) -> Bool {
+        guard url.pathExtension.lowercased() == "png", let s = CGImageSourceCreateWithURL(url as CFURL, nil), let p = CGImageSourceCopyPropertiesAtIndex(s, 0, nil) as? [CFString: Any], let w = p[kCGImagePropertyPixelWidth] as? Int, let h = p[kCGImagePropertyPixelHeight] as? Int else { return false }
+        return (p[kCGImagePropertyTIFFDictionary] as? [CFString: Any])?[kCGImagePropertyTIFFMake] == nil && screens.contains([min(w, h), max(w, h)])
+    }
+    private static let screens: Set<[Int]> = [[640, 1136], [750, 1334], [828, 1792], [1080, 2340], [1125, 2436], [1170, 2532], [1179, 2556], [1206, 2622], [1242, 2208], [1242, 2688], [1260, 2736], [1284, 2778], [1290, 2796], [1320, 2868],
+                                              [1488, 2266], [1620, 2160], [1640, 2360], [1668, 2224], [1668, 2388], [1668, 2420], [2048, 2732], [2064, 2752]]
 
     /// Enveloppe sonore en quatre-vingt-seize barres.
     static func wave(_ url: URL, bars: Int = 96) -> [Double] {

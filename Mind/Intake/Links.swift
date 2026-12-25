@@ -55,7 +55,8 @@ enum Links {
         if on("gutenberg.org") && path.contains("/ebooks/") && parts.last?.allSatisfy(\.isNumber) == true { return .book }
         if on("kobo.com") && path.contains("/ebook/") || on("audible.fr", "audible.com") && path.contains("/pd/") || on("librarything.com", "librarything.fr") && path.contains("/work/") || on("thestorygraph.com") && path.contains("/books/") || on("bookshop.org") && path.contains("/books/") || on("leslibraires.fr") && path.contains("/livre/") { return .book }
         if host.hasPrefix("books.google.") || on("google.com", "google.fr") && path.contains("/books/") { return .book }
-        if on("fnac.com", "cultura.com", "darty.com", "boulanger.com", "cdiscount.com", "ikea.com", "etsy.com", "ebay.fr", "ebay.com", "zalando.fr", "decathlon.fr", "leroymerlin.fr", "maisonsdumonde.com", "vinted.fr", "leboncoin.fr", "aliexpress.com", "uniqlo.com", "backmarket.fr"), url.path().range(of: "/(a\\d{5,}|p-|p/|product|produit|listing/|itm/|items/|item/|ref/|f-\\d|_/R-p|ad/)|-p-?\\d|\\.html$", options: .regularExpression) != nil { return .product }
+        if on("fnac.com", "cultura.com", "darty.com", "boulanger.com", "cdiscount.com", "ikea.com", "etsy.com", "ebay.fr", "ebay.com", "zalando.fr", "decathlon.fr", "leroymerlin.fr", "maisonsdumonde.com", "vinted.fr", "leboncoin.fr", "aliexpress.com", "uniqlo.com", "backmarket.fr", "laredoute.fr", "ldlc.com", "materiel.net", "manomano.fr", "zara.com", "hm.com", "asos.com", "nike.com", "adidas.fr", "sezane.com", "conforama.fr", "but.fr", "habitat.fr", "farfetch.com", "sephora.fr"), url.path().range(of: "/(a\\d{5,}|p-|p/|product|produit|listing/|itm/|items/|item/|ref/|f-\\d|_/R-p|ad/|ppdp/|fiche/|prd/|t/)|-p-?\\d|-item-\\d|\\.html$", options: .regularExpression) != nil { return .product }
+        if on("seloger.com", "bienici.com", "pap.fr", "logic-immo.com", "immoweb.be", "ouestfrance-immo.com", "immobilier.lefigaro.fr", "proprietes.lefigaro.fr"), path.range(of: "annonce|detail|classified", options: .regularExpression) != nil, path.contains(where: \.isNumber) { return .product }
         if on("openlibrary.org") && (path.contains("/works/") || path.contains("/books/")) { return .book }
         if on("babelio.com") && path.contains("/livres/") { return .book }
         if on("books.apple.com") { return .book }
@@ -187,8 +188,14 @@ enum Links {
         if guessed {
             r.title = shelf.title; if shelf.kind != .site, [.site, .product].contains(r.kind) { r.kind = shelf.kind }
             if r.author.isEmpty { r.author = by }
-            if (r.facts["Prix"] ?? "").isEmpty, let p = hint["price"] { r.facts["Prix"] = p }
             if curious, r.kind == .book { await polish(&r, media) }
+        }
+        // Le navigateur a vu un prix là où un programme n'a trouvé qu'une vitrine.
+        if r.kind == .site, let p = hint["price"], !Goods.money(p).isEmpty, hint["brand"] != nil || hint["sells"] != nil { r.kind = .product; if r.facts["shot"] != nil { r.facts["shot"] = nil; r.cover = r.gallery.first ?? ""; r.gallery = [] } }
+        if r.kind == .product {
+            if (r.facts["Prix"] ?? "").isEmpty, let p = hint["price"] { r.facts["Prix"] = Goods.money(p).nilIfEmpty ?? p }
+            if (r.facts["Marque"] ?? "").isEmpty { r.facts["Marque"] = hint["brand"] }
+            if guessed { r.title = Goods.title(r.title, shop: [site], brand: r.facts["Marque"] ?? "") }
         }
         if r.cover.isEmpty || guessed && r.kind == .product, let art = await Net.image(hint["image"] ?? "", into: media), art.aspect < 2.6 { r.cover = art.file; r.aspect = art.aspect }
         if guessed { r.phase = .fresh } // Le titre vient de la vraie page, ouverte sous les yeux.
@@ -265,10 +272,15 @@ enum Links {
         if c.origin.hasSuffix("wikipedia.org"), c.kind == .article { await wiki(&c, page, media) }
         if c.cover.isEmpty, !page["image"].isEmpty, let art = await Net.image(page["image"], into: media, base: page.url), art.aspect < 2.6 { c.cover = art.file; c.aspect = art.aspect }
         if c.kind == .site, let shot = page.shot, let name = try? Store.keep(shot, "jpg", in: media) {
-            // L'aperçu défile au survol, l'image de partage reste disponible dans la galerie.
-            if !c.cover.isEmpty { c.gallery = [c.cover] }
-            c.cover = name; c.aspect = Eye.aspect(media.appending(path: name)); c.facts["shot"] = "1"
+            // L'aperçu défile au survol, l'image de partage reste disponible dans la galerie. Une page restée vide laisse la place à celle-ci.
+            let file = media.appending(path: name), seen = Eye.thumbnail(file, 900), blank = seen.map(Eye.empty) ?? true
+            if blank, !c.cover.isEmpty { c.gallery = [name] }
+            else {
+                if !c.cover.isEmpty { c.gallery = [c.cover] }
+                c.cover = name; c.aspect = Eye.aspect(file); c.facts["shot"] = "1"; c.facts["teinte"] = seen.flatMap(Eye.brow)
+            }
         }
+        if [.site, .article].contains(c.kind) { c.facts["icone"] = await badge(page["icon"], page.url) }
         // Sans image de partage, la première image du texte fait office de couverture.
         if c.cover.isEmpty, c.kind == .article, let first = body.blocks.lazy.filter({ $0.form == .image }).map({ ($0.file, Eye.aspect(media.appending(path: $0.file))) }).first(where: { $0.1 > 0.4 && $0.1 < 2.6 }) { (c.cover, c.aspect) = first }
         if c.kind == .book, curious { if let n = c.facts["ISBN"].flatMap(Identity.isbn) { await complete(&c, n, media) }; await polish(&c, media) }
@@ -278,6 +290,20 @@ enum Links {
         return (c, body)
     }
 
+    /// L'icône d'un site, assez petite pour vivre dans la carte.
+    static func badge(_ address: String, _ page: URL) async -> String? {
+        let own = address.isEmpty ? nil : URL(string: address), root = URL(string: "/favicon.ico", relativeTo: page)?.absoluteURL
+        for u in [own, root].compactMap({ $0 }) where u.scheme?.hasPrefix("http") == true {
+            guard let (d, h) = await Net.data(u, limit: 600_000), h.statusCode == 200, let image = NSImage(data: d), image.size.width > 7 else { continue }
+            let n = 48; guard let c = CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+            // Le plus grand dessin que porte l'icône.
+            var box = CGRect(x: 0, y: 0, width: 96, height: 96); guard let cg = image.cgImage(forProposedRect: &box, context: nil, hints: nil) else { continue }
+            let k = Double(n) / Double(max(cg.width, cg.height)), w = Double(cg.width) * k, t = Double(cg.height) * k
+            c.interpolationQuality = .high; c.draw(cg, in: CGRect(x: (Double(n) - w) / 2, y: (Double(n) - t) / 2, width: w, height: t))
+            if let out = c.makeImage(), let png = NSBitmapImageRep(cgImage: out).representation(using: .png, properties: [:]), png.count < 12_000 { return png.base64EncodedString() }
+        }
+        return nil
+    }
     /// Range dans la carte le texte d'une page, avec ses liens et ses images, pour qu'il se lise même quand la page aura disparu.
     static func article(_ c: inout Card, _ page: WebReader.Page, _ body: inout Corpus, _ media: URL) async {
         c.kind = .article
@@ -371,25 +397,9 @@ enum Links {
             if let g = p["geo"] as? [String: Any], let lat = Double(words(g["latitude"])), let lon = Double(words(g["longitude"])) { c.facts["lat"] = "\(lat)"; c.facts["lon"] = "\(lon)" }
             await place(&c, page.url, media); return
         }
-        if let p = page.thing("Product", "ProductGroup") ?? (page["type"].hasPrefix("product") || !page["price"].isEmpty ? [:] : nil), [nil, .product].contains(guessed) {
-            c.kind = .product
-            if !words(p["name"]).isEmpty { c.title = words(p["name"]) }
-            let offers = (p["offers"] as? [[String: Any]])?.first ?? p["offers"] as? [String: Any] ?? ((p["hasVariant"] as? [[String: Any]])?.first?["offers"] as? [String: Any]) ?? [:]
-            var price = words(offers["price"] ?? offers["lowPrice"]), currency = words(offers["priceCurrency"])
-            if price.isEmpty { price = page["price"]; currency = page["currency"] }
-            c.facts["Prix"] = money(price, currency)
-            c.facts["Marque"] = words(p["brand"]).isEmpty ? page["brand"] : words(p["brand"])
-            c.facts["Matière"] = words(p["material"])
-            if c.text.isEmpty { c.text = words(p["description"]).clipped(900) }
-            return
-        }
+        if [nil, .product].contains(guessed), let g = page.home ?? page.goods { await shelve(&c, g, page.url, media); return }
         if let guessed, ![.site, .article].contains(guessed) { c.kind = guessed; return }
-        let news = page.thing("Article", "NewsArticle", "BlogPosting", "TechArticle", "Report", "ScholarlyArticle", "OpinionNewsArticle")
-        let front = page.url.path().count < 2
-        // Une rubrique ou un sommaire est fait de liens. Un article, lui, se lit d'un bout à l'autre.
-        // Une page qui se dit article sans le prouver doit au moins montrer de vrais paragraphes.
-        let said = news != nil || page["type"] == "article" && (page.info["prose"] as? Int ?? 700) >= 250, prose = page.info["prose"] as? Int ?? page.textLength, tied = page.info["tied"] as? Double ?? 0
-        if !front && (said ? page.textLength > 500 && tied < 0.75 : page.textLength > 1500 && tied < 0.45 && prose > 700) {
+        if page.reads {
             await article(&c, page, &body, media)
         } else { c.kind = .site; body.plain = page.blocks.map(\.text).joined(separator: "\n").clipped(8000) }
     }
@@ -662,20 +672,51 @@ enum Links {
         else if let l, c.cover.isEmpty, let art = await Catalog.picture(l.art, media: media) { c.cover = art.file; c.aspect = art.aspect }
         c.kind = .book; c.facts["ISBN"] = n
     }
-    /// Un produit d'Amazon. Quand la page se refuse, l'adresse et l'image du produit suffisent à le reconnaître.
-    private static func amazon(_ c: inout Card, _ url: URL, _ slug: String, _ media: URL) async {
-        let id = Identity.amazon(url) ?? "", asked = c.kind
-        async let said = head(url), photo = Net.image("https://m.media-amazon.com/images/P/\(id).01._SCLZZZZZZZ_.jpg", into: media)
-        let (h, art) = await (said, photo)
-        if let h {
-            let (title, shelf) = shop(h.title)
-            c.title = title; c.kind = asked == .book ? .book : shelf
-            c.facts["Prix"] = h.raw.first("class=\"a-offscreen\">\\s*([^<]{2,14}[€$£])\\s*<")?.unescaped ?? h.raw.first("class=\"a-offscreen\">\\s*([€$£][^<]{1,12})<")?.unescaped ?? ""
-            c.facts["Marque"] = h.raw.first("id=\"bylineInfo\"[^>]*>\\s*(?:Marque\\s*:|Brand:|Visit the|Visiter la boutique|Visitez la boutique)?\\s*([^<]{2,40}?)(?: Store)?\\s*<")?.unescaped ?? ""
-            if c.kind == .book || c.kind == .album { c.author = h.raw.first("<span class=\"author[^>]*>.*?<a[^>]*>([^<]{2,60})</a>")?.unescaped ?? c.facts["Marque"] ?? ""; c.facts["Marque"] = "" }
-            c.text = h.text.folded.hasPrefix("amazon") ? "" : h.text
-            if let big = h.raw.first("\"hiRes\":\"(https://[^\"]+)\"") ?? h.raw.first("data-old-hires=\"(https://[^\"]+)\""), let art = await Net.image(big, into: media) { c.cover = art.file; c.aspect = art.aspect }
+    /// Une fiche produit : un nom net, un prix, une photo, et les autres vues de l'objet.
+    static func shelve(_ c: inout Card, _ g: Goods, _ page: URL, _ media: URL) async {
+        c.kind = .product
+        c.title = Goods.title(g.name.isEmpty ? c.title : g.name, shop: [c.facts["Source"] ?? "", c.origin, c.origin.components(separatedBy: ".").dropLast().last ?? ""], brand: g.brand)
+        c.facts.merge(g.facts) { _, new in new }; c.author = ""
+        // La description de l'objet vaut mieux que la réclame du magasin.
+        if g.text.count > 60 || c.text.isEmpty { c.text = g.text }
+        // Elle commence souvent par redire le nom.
+        if c.text.count > c.title.count + 40, c.text.folded.hasPrefix(c.title.folded) { let rest = c.text.dropFirst(c.title.count).description.trimmingCharacters(in: CharacterSet(charactersIn: " .,:;–—-|\n")); c.text = rest.prefix(1).uppercased() + rest.dropFirst() }
+        c.text = c.text.clipped(900)
+        let shots = await views(g.images, page, media)
+        if let first = shots.first { (c.cover, c.aspect) = (first.file, first.aspect); if shots.count > 1 { c.gallery = shots.map(\.file) } }
+    }
+    /// Les photos d'un objet, dans l'ordre du magasin. Les vignettes et les bandeaux n'en sont pas.
+    private static func views(_ all: [String], _ page: URL, _ media: URL) async -> [(file: String, aspect: Double)] {
+        var known = Set<String>(); let wanted = all.filter { !$0.isEmpty && known.insert(Goods.plate($0)).inserted }.prefix(6)
+        var kept: [Int: (file: String, aspect: Double)] = [:]
+        await withTaskGroup(of: (Int, (file: String, aspect: Double)?).self) { group in
+            for (i, u) in wanted.enumerated() { group.addTask { (i, await Net.image(u, into: media, base: page)) } }
+            for await (i, art) in group { if let art { kept[i] = art } }
         }
+        return kept.sorted { $0.key < $1.key }.map(\.value).filter { $0.aspect > 0.3 && $0.aspect < 2.6 && (Eye.thumbnail(media.appending(path: $0.file), 400).map { max($0.width, $0.height) > 240 } ?? false) }
+    }
+    /// Un produit d'Amazon. Le navigateur a souvent lu la page ; sinon son code source. Quand elle se refuse, l'adresse et l'image du produit suffisent à le reconnaître.
+    private static func amazon(_ c: inout Card, _ url: URL, _ slug: String, _ media: URL) async {
+        let id = Identity.amazon(url) ?? "", asked = c.kind, seen = WebReader.brought.removeValue(forKey: url.absoluteString)
+        async let said = seen == nil ? head(url) : nil, photo = Net.image("https://m.media-amazon.com/images/P/\(id).01._SCLZZZZZZZ_.jpg", into: media)
+        let (h, art) = await (said, photo)
+        var g = Goods(), title = ""
+        if let seen, !Identity.wall(seen["page"], url.host() ?? "", seen.textLength) { let (t, shelf) = shop(seen["page"]); title = seen["heading"].isEmpty ? t : seen["heading"]; c.kind = asked == .book ? .book : shelf; g = seen.goods ?? g; c.text = seen["description"].folded.contains("amazon") ? "" : seen["description"] }
+        else if let h {
+            let (t, shelf) = shop(h.title); title = t; c.kind = asked == .book ? .book : shelf
+            func bit(_ p: String) -> String { h.raw.first(p)?.unescaped ?? "" }
+            let first = bit("class=\"a-offscreen\">\\s*([^<]{2,14}[€$£])\\s*<"); g.price = Goods.money(first.isEmpty ? bit("class=\"a-offscreen\">\\s*([€$£][^<]{1,12})<") : first)
+            if let old = Goods.amount(bit("basisPrice.{0,400}?a-offscreen\">\\s*([^<]{2,16})<")), let now = Goods.amount(g.price), old > now * 1.02, old < now * 12 { g.was = Goods.money(old, Goods.symbol(g.price)) }
+            g.brand = bit("id=\"bylineInfo\"[^>]*>\\s*(?:Marque\\s*:|Brand:|Visit the|Visiter la boutique|Visitez la boutique)?\\s*([^<]{2,40}?)(?: Store)?\\s*<")
+            g.stock = Goods.shelf(bit("id=\"availability\".{0,300}?<span[^>]*>\\s*([^<]{4,80})<"))
+            if let v = Goods.amount(bit("id=\"acrPopover\"[^>]*title=\"([^\"]{3,40})\"")) { g.score = Goods.mark(v, of: 5, count: Goods.amount(bit("id=\"acrCustomerReviewText\"[^>]*>\\s*([^<]{1,30})<")).map(Int.init) ?? 0) }
+            if c.kind == .book || c.kind == .album { let who = bit("<span class=\"author[^>]*>.*?<a[^>]*>([^<]{2,60})</a>"); c.author = who.isEmpty ? g.brand : who; g.brand = "" }
+            c.text = h.text.folded.hasPrefix("amazon") ? "" : h.text
+            g.images = h.raw.matches("\"hiRes\":\"(https://[^\"]+)\"").map { $0[1] }; if g.images.isEmpty, let one = h.raw.first("data-old-hires=\"(https://[^\"]+)\"") { g.images = [one] }
+        }
+        c.facts["Source"] = "Amazon"
+        if c.kind == .product, !title.isEmpty { g.name = title; let text = c.text; await shelve(&c, g, url, media); if c.text.isEmpty { c.text = text } }
+        else if !title.isEmpty { c.title = title; c.facts["Prix"] = g.price; if let big = g.images.first, let art = await Net.image(big, into: media) { c.cover = art.file; c.aspect = art.aspect } }
         if c.title.isEmpty { c.title = slug }
         if c.cover.isEmpty, let art, art.aspect > 0.2 { c.cover = art.file; c.aspect = art.aspect }
         if c.kind == .book, h == nil, let hit = await Catalog.byslug(slug) { await adopt(&c, hit, media) }
@@ -801,10 +842,6 @@ enum Links {
         if small || c.aspect > 0.95, let art = await Catalog.picture(hit.art, media: media) { c.cover = art.file; c.aspect = art.aspect }
     }
 
-    static func money(_ price: String, _ currency: String) -> String {
-        guard let v = Double(price.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "[^0-9.]", with: "", options: .regularExpression)), v > 0 else { return "" }
-        return v.formatted(.currency(code: currency.isEmpty ? "EUR" : currency).locale(Locale(identifier: "fr_FR")).precision(.fractionLength(v == v.rounded() ? 0 : 2)))
-    }
     static func duration(_ iso: String) -> String? {
         guard let m = iso.matches("^P(?:\\d+D)?T?(?:(\\d+)H)?(?:(\\d+)M)?").first, iso.hasPrefix("P") else { return nil }
         let t = (Int(m[1]) ?? 0) * 60 + (Int(m[2]) ?? 0)

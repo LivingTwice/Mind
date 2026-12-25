@@ -11,7 +11,7 @@ nature L'horloge muette > Extrait
 once Un mur rose
 files Un mur rose
 # Le même article redéposé ne se dédouble pas, et un passage pris ensuite s'y surligne.
-pli @/plis/article.json
+pli @/plis/article.json > déjà
 wait 2
 mine 3
 harvest has une horloge qui ne sonnait plus
@@ -37,3 +37,21 @@ mine 5
 pli @/plis/oubli.json
 wait 1
 mine 4
+# Une page déjà gardée : le navigateur l'apprend et le dit.
+pli @/plis/article.json > déjà
+wait 1
+mine 4
+# Une note posée sur une image, depuis la page : elle rejoint l'image, pas la page.
+pli @/plis/mot-image.json
+wait 1
+tagged Un mur rose > mur
+has Un mur rose > pour le salon
+# Un objet en vente devient une fiche, son prix avec lui.
+pli @/plis/objet.json
+pli @/plis/objet-suite.json
+wait 1
+settle 40
+mine 5
+nature Lampe Lucarne > Produit
+has Lampe Lucarne > 48
+tagged Lampe Lucarne > lampe, atelier brume

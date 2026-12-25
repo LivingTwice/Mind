@@ -1,0 +1,29 @@
+# Le voyage dans le temps : une date se dit comme on la dit, seule ou au milieu d'une demande. Les exemples sont gardés toutes les vingt-huit heures.
+size 1280 840
+wait 1.5
+searching on
+wait 1
+# Une date certaine filtre dès la frappe, et devient une étiquette à la touche Entrée sans rien changer à ce qui est montré.
+expect 1 aujourd’hui
+search les 3 derniers jours
+wait 1
+when 3 derniers jours
+commit
+token 3 derniers jours
+# Une autre date remplace la première.
+search hier
+wait 1
+commit
+token hier
+clear
+# Au milieu d'une phrase, le reste se cherche toujours.
+only lune depuis 2020 > Voyage dans la Lune
+only lune avant 2020 > -
+only films entre 2020 et 2099 > Perfect Days | Voyage dans la Lune
+# Un mois peut aussi être un mot : le mot d'abord, la date ensuite.
+only xqzt mai > -
+# L'un ou l'autre.
+only baudelaire || moon safari > Moon Safari | Fleurs du mal | Charles Baudelaire
+only format:epub > -
+clear
+quit

@@ -18,7 +18,7 @@ if [[ -z "${MIND_APP:-}" ]]; then app=$(./build.sh debug) || { echo "$app"; exit
 tools="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 # Les sources communes se compilent une seule fois, en un module que chaque essai regarde de l'intérieur.
 common() {
-  local list; list=(Mind/Model/{Record,Card,Kind,Text,Names,Wording,Sayings,Recall,Kinship,Typo,Prose,Manuscript,Form,Source,Citer}.swift Mind/Press/{Opus,Setter,Binder,Weaver,Word,Latex}.swift Mind/Editor/Outline.swift Mind/Brain/{Glossary,Shelves}.swift)
+  local list; list=(Mind/Model/{Record,Card,Kind,Text,Names,Goods,When,Wording,Sayings,Recall,Kinship,Typo,Prose,Manuscript,Form,Source,Citer}.swift Mind/Press/{Opus,Setter,Binder,Weaver,Word,Latex}.swift Mind/Editor/Outline.swift Mind/Brain/{Glossary,Shelves}.swift)
   # Rien n'a changé depuis la dernière fois : le module sert encore.
   if [[ -f "$work/regles/libRegles.a" ]]; then local new=0; for f in "${list[@]}" "$0"; do [[ "$f" -nt "$work/regles/libRegles.a" ]] && new=1; done; [[ $new == 0 ]] && return 0; fi
   rm -rf "$work/regles"; mkdir -p "$work/regles"; local out
