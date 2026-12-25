@@ -78,6 +78,7 @@ Tu préfères ne pas te fier à un téléchargement ? [Construis-la toi-même](#
 
 Bon à savoir :
 
+- À la première ouverture, une visite de deux minutes montre l'essentiel. Elle reste ensuite dans **Aide › Visite guidée**.
 - Les tags et les résumés sont au mieux avec Apple Intelligence allumé. Sans lui, des règles plus simples prennent le relais.
 - Une fois dans Applications, Mind s'éveille avec le Mac et attend dans la barre des menus. `⌥⌘Q` l'arrête complètement, et Réglages › Partout coupe ce comportement.
 - Après une mise à jour, macOS peut redemander les autorisations déjà données.

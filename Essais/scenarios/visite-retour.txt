@@ -1,0 +1,15 @@
+# Retrouver, redécouvrir, s'en servir : les scènes se jouent, en clair puis en sombre.
+size 1300 860
+wait 1
+panel tour
+visite 3
+wait 3
+shot retrouver
+visite 4
+wait 5.6
+shot redecouvrir
+look dark
+visite 5
+wait 3.6
+shot servir
+look system

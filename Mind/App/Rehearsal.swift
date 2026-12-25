@@ -284,6 +284,21 @@ import VisionKit
         case "focus": if let c = card(arg, m) { m.focus = c.id } else { m.focus = nil }
         case "panel" where arg == "keys": m.panel = .keys
         case "panel" where arg == "profile": m.panel = .profile
+        case "panel" where arg == "tour": m.panel = .tour
+        case "visite":
+            // visite accueil : ce que voit un nouveau venu. visite vue : elle ne revient pas d'elle-même. visite 3 1 : à cette étape, sur ce geste. visite est 3 : on y est.
+            let p = arg.split(separator: " ").map(String.init)
+            switch p.first ?? "" {
+            case "accueil": m.greet(); check(m.panel == .tour && m.stop == .hello, "la visite accueille un nouveau venu")
+            case "vue": m.store.flush(); m.panel = nil; m.greet(); check(m.panel == nil, "la visite ne revient pas d'elle-même")
+            case "est": check(m.panel == .tour && m.stop.rawValue == Int(p[1]), "étape \(m.stop.name)")
+            case "fermee": check(m.panel == nil && m.toast?.text.contains("Aide") == (p.count > 1), "la visite est fermée, Mind dit « \(m.toast?.text ?? "rien") »")
+            // Les derniers boutons ne montrent plus rien : ils font.
+            case "mene": check(m.panel == (p[1] == "reglages" ? .settings : nil) && (p[1] == "recherche" ? m.query.text == "orange" && !m.results.isEmpty : p[1] == "reglages" ? m.tab == "Capture" : p[1] == "barre" ? quick.panel?.isVisible == true : !m.store.hasExamples), "la visite mène : \(p[1])")
+            // Ce que la visite promet pour chaque mot est bien ce que rend la vraie recherche, parmi les exemples.
+            case "promesses": for (word, names) in TourScene.promises { let l = Set(m.store.search(Query.parse(word)).map(\.name)).intersection(TourScene.wall); check(l == names, "« \(word) » trouve \(l.sorted().joined(separator: ", ")), la visite montre \(names.sorted().joined(separator: ", "))") }
+            default: m.tour(to: Stop(rawValue: Int(p[0]) ?? 0) ?? .hello, p.count > 1 ? Int(p[1]) ?? 0 : 0)
+            }
         case "mene":
             // mene Nom > adresse : la carte mène ailleurs. mene Nom > ? fragment : où elle mène.
             let p = arg.components(separatedBy: " > "); guard let c = card(p[0], m) else { check(false, "carte \(arg) introuvable"); break }

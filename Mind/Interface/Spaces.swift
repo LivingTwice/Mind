@@ -133,6 +133,7 @@ struct PanelHost: View {
                 case .catalog: CatalogView()
                 case .settings: SettingsView()
                 case .keys: KeysView()
+                case .tour: TourView()
                 case .profile: ProfileView()
                 case .studio(let m): StudioView(making: m)
                 case .space(let s): SpaceEditor(space: s)

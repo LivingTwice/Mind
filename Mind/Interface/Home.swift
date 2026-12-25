@@ -62,6 +62,7 @@ private struct ExampleBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Text("Ces cartes sont des exemples.").font(.voice(15)).italic().foregroundStyle(Color.soft)
+            Button("Faire la visite") { model.panel = .tour }.buttonStyle(.word).font(.label(12.5, .semibold)).foregroundStyle(Color.flame).padding(.trailing, 6)
             Button("Commencer avec un esprit vide") { withAnimation(.glide) { model.store.clearExamples() } }.buttonStyle(.word).font(.label(12.5, .semibold)).foregroundStyle(Color.flame)
         }
     }

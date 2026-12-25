@@ -97,6 +97,7 @@ struct SettingsView: View {
                     Button { withAnimation(.settle) { tab = n } } label: { HStack(spacing: 11) { Image(systemName: s).frame(width: 18); Text(n); Spacer() }.font(.label(13.5, tab == n ? .semibold : .medium)).foregroundStyle(tab == n ? Color.ink : Color.soft).padding(.horizontal, 12).padding(.vertical, 9).background(tab == n ? Color.raised : .clear, in: .rect(cornerRadius: 11, style: .continuous)).contentShape(.rect) }.buttonStyle(.row)
                 }
                 Spacer()
+                Button { model.panel = .tour } label: { HStack(spacing: 11) { Image(systemName: "signpost.right").frame(width: 18); Text("Visite guidée"); Spacer() }.font(.label(13)).foregroundStyle(Color.soft).padding(.horizontal, 12).padding(.vertical, 8).contentShape(.rect) }.buttonStyle(.row).padding(.bottom, 8)
                 HStack(spacing: 8) { Mark(size: 15); Text("Mind 2.0").font(.label(11.5)).foregroundStyle(Color.faint) }.padding(.leading, 12)
             }
             .padding(24).frame(width: 206).background(Color.wash.opacity(0.5))

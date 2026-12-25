@@ -78,6 +78,7 @@ Prefer not to trust a download? [Build it yourself](#build-from-source): one com
 
 Good to know:
 
+- The first time it opens, a two-minute tour (in French) shows the essentials. It stays in **Aide › Visite guidée** afterwards.
 - Tags and summaries are at their best with Apple Intelligence turned on. Without it, simpler rules take over.
 - Once in Applications, Mind starts with your Mac and waits in the menu bar. `⌥⌘Q` quits it completely, and Réglages › Partout turns this off.
 - After an update, macOS may ask again for the permissions you had given.

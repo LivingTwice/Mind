@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 @MainActor @Observable
 final class Model {
     enum Page: Equatable { case all, spaces, space(String), serendipity }
-    enum Panel: Identifiable, Equatable { case catalog, settings, keys, profile, studio(Making), space(Space), cover(String), door(String), quotes(String), harvest(HarvestPanel.Side), export([String], String = ""); var id: String { switch self { case .catalog: "c"; case .studio: "m"; case .settings: "s"; case .keys: "k"; case .profile: "p"; case .space(let s): s.id; case .cover(let c): "v" + c; case .door(let c): "d" + c; case .quotes(let a): "q" + a; case .harvest(let s): "h" + s.rawValue; case .export(let l, let n): "e" + n + (l.first ?? "") + "\(l.count)" } } }
+    enum Panel: Identifiable, Equatable { case catalog, settings, keys, tour, profile, studio(Making), space(Space), cover(String), door(String), quotes(String), harvest(HarvestPanel.Side), export([String], String = ""); var id: String { switch self { case .catalog: "c"; case .studio: "m"; case .settings: "s"; case .keys: "k"; case .tour: "t"; case .profile: "p"; case .space(let s): s.id; case .cover(let c): "v" + c; case .door(let c): "d" + c; case .quotes(let a): "q" + a; case .harvest(let s): "h" + s.rawValue; case .export(let l, let n): "e" + n + (l.first ?? "") + "\(l.count)" } } }
     struct Toast: Equatable, Identifiable { var id = UUID(); var text: String; var card: String?; var undo: [String] = []; var reversible = false }
 
     @ObservationIgnored let store: Store
@@ -58,6 +58,15 @@ final class Model {
     var panel: Panel?
     /// L'onglet des réglages, gardé d'une ouverture à l'autre.
     var tab = "Apparence"
+    /// L'étape de la visite. Quittée en route, elle reprend là.
+    var stop = Stop.hello
+    /// Le geste montré à cette étape.
+    var showing = 0
+    func tour(to s: Stop, _ i: Int = 0) { withAnimation(.glide) { stop = s; showing = i } }
+    func tour(_ by: Int) { if let s = Stop(rawValue: stop.rawValue + by) { tour(to: s) } }
+    /// Tout premier lancement : la visite se présente d'elle-même, une seule fois.
+    func greet() { if store.db.pref("tour") == "due" { tour(to: .hello); panel = .tour } }
+    func toured() { store.jot("tour", "seen") }
     var dropping = false
     /// Où se trouve le pointeur pendant un dépôt, et combien d'éléments il porte.
     var dropPoint = CGPoint.zero
@@ -359,6 +368,8 @@ final class Model {
         }
         if let w = NSApp.windows.first(where: { $0.identifier?.rawValue == "main" && $0.isVisible }) { p.beginSheetModal(for: w, completionHandler: take) } else { take(p.runModal()) }
     }
+    /// Vrai quand la fenêtre se voit : une scène animée attend sinon.
+    var watched: Bool { rehearsing || NSApp.windows.contains { $0.identifier?.rawValue == "main" && $0.occlusionState.contains(.visible) } }
     /// Une répétition scriptée tourne souvent derrière d'autres fenêtres : elle montre quand même les arrivées.
     private var rehearsing: Bool {
         #if DEBUG

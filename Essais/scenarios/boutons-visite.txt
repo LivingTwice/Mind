@@ -1,0 +1,12 @@
+size 1300 860
+wait 2
+known
+panel tour
+wait 2
+touch visite accueil
+visite 1
+wait 1
+touch visite garder
+visite 6
+wait 1
+touch visite chez toi

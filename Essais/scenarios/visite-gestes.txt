@@ -1,0 +1,12 @@
+# Garder et reconnaître : chaque scène va au bout de son geste, puis laisse la place à la suivante.
+size 1300 860
+wait 1
+panel tour
+visite 1
+wait 5.6
+shot garder-barre
+wait 5.4
+shot garder-nid
+visite 2
+wait 5.4
+shot reconnaitre

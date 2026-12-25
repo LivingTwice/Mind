@@ -6,6 +6,8 @@ import Foundation
         guard store.db.pref("examples") == nil else { return }
         store.db.setPref("examples", "1")
         guard store.cards.isEmpty else { return }
+        // Une bibliothèque toute neuve : quelqu'un découvre Mind.
+        store.db.setPref("tour", "due")
         var cards: [Card] = [], bodies: [String: Corpus] = [:]
         @discardableResult func add(_ k: Kind, _ title: String = "", _ set: (inout Card) -> Void = { _ in }) -> String {
             var c = Card(k, title); c.example = true; c.phase = .ready
@@ -63,7 +65,7 @@ import Foundation
             for (id, url) in work { let s = Eye.look(url, deep: .colors); await MainActor.run { store.update(id) { $0.colors = s.colors }; if !s.print.isEmpty { store.setPrint(id, s.print) } } }
         }
     }
-    private static func pick(_ prefix: String) -> String {
+    static func pick(_ prefix: String) -> String {
         let folder = Bundle.main.bundleURL.appending(path: "Contents/Resources/Samples")
         return ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).first { $0.contains(prefix.replacingOccurrences(of: "photo-", with: "")) } ?? ""
     }

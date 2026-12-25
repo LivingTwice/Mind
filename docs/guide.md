@@ -6,6 +6,14 @@ Ta mémoire visuelle, sur tes Macs. Pas de compte à ouvrir, pas de dossiers à 
 
 Il faut macOS 26, sur un Mac Apple silicon. La fenêtre prend toute la place disponible ; Réglages › Apparence › « Ouvrir en grand » rend la dernière taille choisie.
 
+## La visite
+
+![La visite guidée : à gauche les cinq façons de garder, à droite une page dont on retient l'image](screenshots/tour.webp)
+
+À la toute première ouverture, Mind se présente en deux minutes : garder, reconnaître, retrouver, redécouvrir, s’en servir, et ce qui reste chez toi. Chaque étape montre le geste avec de vraies cartes et dit ce que tu y gagnes ; un clic sur une ligne montre ce geste-là. Les flèches du clavier passent d’une étape à l’autre, Échap ferme. La dernière mène aux vrais gestes : garder une première chose, chercher, relier ton navigateur, retirer les exemples.
+
+Elle ne s’ouvre seule qu’une fois. Pour la revoir : **Aide › Visite guidée**, ou en bas des Réglages.
+
 ## Toujours là
 
 **⌘Q** ferme la fenêtre, mais Mind reste : elle quitte le Dock et veille dans la barre des menus. Elle s’éveille avec le Mac, sans rien montrer. **⌥⌘Q**, ou « Quitter complètement » dans le menu de son icône, l’arrête pour de bon. Si l’app est verrouillée à l’ouverture, elle l’est aussi à chaque réouverture.
@@ -215,7 +223,7 @@ Il faut Xcode 26 sur un Mac Apple silicon, et rien d’autre.
 ./Essais/lancer.sh
 ```
 
-Vérifie une copie de contrôle, sur des bibliothèques jetables : ce qui entre (vidéos, dépôts qui se suivent, doublons, espaces, collages, fichiers abîmés, gros lots, titres, ce que dépose le navigateur, ce que deviennent les liens), l’écriture d’une note et d’un livre, la lecture des images, la synchronisation entre deux copies ouvertes ensemble, le profil, puis chaque bouton de chaque écran (la main, la réaction).
+Vérifie une copie de contrôle, sur des bibliothèques jetables : ce qui entre (vidéos, dépôts qui se suivent, doublons, espaces, collages, fichiers abîmés, gros lots, titres, ce que dépose le navigateur, ce que deviennent les liens), l’écriture d’une note et d’un livre, la lecture des images, la synchronisation entre deux copies ouvertes ensemble, le profil, la visite guidée, puis chaque bouton de chaque écran (la main, la réaction).
 
 - `unites`, `import`, `duo`, `profil`, `dehors` ou `boutons` n’en lance qu’une partie.
 - `extension` essaie l’extension dans un vrai Chrome, sans fenêtre et avec un profil jetable. Il faut Node.

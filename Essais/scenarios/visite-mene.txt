@@ -1,0 +1,33 @@
+# La dernière étape mène aux vrais gestes : la barre, la recherche, l'extension, l'esprit vide.
+size 1300 860
+wait 1.2
+panel tour
+visite 6
+wait 1
+click 850 350
+wait 0.8
+visite mene barre
+key esc
+panel tour
+visite 6
+wait 1
+click 850 423
+wait 0.8
+visite mene recherche
+clear
+panel tour
+visite 6
+wait 1
+click 850 499
+wait 0.8
+visite mene reglages
+panel tour
+visite 6
+wait 1
+click 850 575
+wait 1
+visite mene vide
+panel tour
+visite 6
+wait 1.2
+shot sans-exemples

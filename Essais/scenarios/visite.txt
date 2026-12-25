@@ -1,0 +1,26 @@
+# Un nouveau venu : la visite l'accueille une fois, se parcourt au clavier et tient ses promesses.
+size 1300 860
+wait 1.5
+visite accueil
+wait 1.8
+shot bienvenue
+visite promesses
+key right
+wait 0.4
+visite est 1
+key right
+wait 0.4
+visite est 2
+key left
+wait 0.4
+visite est 1
+visite 6
+wait 1.2
+shot chez-toi
+key right
+wait 0.4
+visite est 6
+key esc
+wait 0.8
+visite fermee aide
+visite vue

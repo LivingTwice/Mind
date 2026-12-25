@@ -43,7 +43,7 @@ struct Orders: Commands {
             ListenMenu(model: model)
         }
         CommandGroup(replacing: .appTermination) { LeaveItem(model: model) }
-        CommandGroup(replacing: .help) { Button("Raccourcis et astuces") { model.panel = .keys }.keyboardShortcut("/") }
+        CommandGroup(replacing: .help) { Button("Visite guidée") { model.panel = .tour }; Button("Raccourcis et astuces") { model.panel = .keys }.keyboardShortcut("/") }
         CommandGroup(after: .sidebar) {
             Button("Cartes plus grandes") { withAnimation(.glide) { model.density = min(380, model.density + 35) } }.keyboardShortcut("+")
             Button("Cartes plus petites") { withAnimation(.glide) { model.density = max(170, model.density - 35) } }.keyboardShortcut("-")
@@ -249,7 +249,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
         NSApp.servicesProvider = self; NSUpdateDynamicServices()
         statusItem(); listen(); watchKeys()
         // Pendant une répétition, le nid ne suit pas la vraie souris.
-        if ProcessInfo.processInfo.environment["MIND_SCRIPT"] == nil { perch(); obey(); if model.resident { Presence.settle() } } else { whisper.mute = true }
+        if ProcessInfo.processInfo.environment["MIND_SCRIPT"] == nil { perch(); obey(); model.greet(); if model.resident { Presence.settle() } } else { whisper.mute = true }
         #if DEBUG
         Rehearsal.begin(model, quick)
         #endif
@@ -422,6 +422,8 @@ final class Delegate: NSObject, NSApplicationDelegate {
                 // Dans un livre, l'espace tourne la page ; sur une autre carte, il la referme.
                 if mods.isEmpty, e.keyCode == 49, model.focus == nil, !model.reading, model.opened == nil || model.opened == box.owner { box.playing ? box.pause() : box.resume(); return nil }
             }
+            // Pendant la visite, les flèches passent d'une étape à l'autre.
+            if model.panel == .tour, plain, !model.locked, e.keyCode == 123 || e.keyCode == 124 { model.tour(e.keyCode == 123 ? -1 : 1); return nil }
             guard !writing, plain, model.panel == nil, model.focus == nil, !model.locked else { return e }
             if model.reading, let f = model.folio {
                 switch e.keyCode {
